@@ -12,11 +12,13 @@ import { ShoppingBag, Minus, Plus, Trash2, Loader2 } from "lucide-react";
 import { useCartStore, SHIPPING_OPTIONS, NO_SHIPPING_HANDLES, type ShippingMethod } from "@/stores/cartStore";
 import { formatPrice, formatSizeValue } from "@/lib/shopify";
 import { IRIS_CODE, IRIS_MESSAGE } from "@/lib/cart-discounts";
+import { PROMO_CODE, PROMO_CART_LABEL, isPromoActive } from "@/lib/promo";
 import { CartAddOns } from "@/components/CartAddOns";
 
 export function CartDrawer() {
   const [open, setOpen] = useState(false);
   const [codeInput, setCodeInput] = useState("");
+  const [showCodeInput, setShowCodeInput] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
   const {
     items,
@@ -175,7 +177,6 @@ export function CartDrawer() {
 
               <div className="mt-5 pt-4 border-t border-border space-y-4">
                 <div className="space-y-2">
-                  <p className="text-xs tracking-widest uppercase text-muted-foreground">קוד קופון</p>
                   {discountApplicable && discountCode ? (
                     <div className="flex items-center justify-between border border-foreground p-3 text-sm">
                       <span className="min-w-0 leading-relaxed">{discountCode.toLowerCase() === IRIS_CODE ? IRIS_MESSAGE : `הקוד ${discountCode} הוחל בהצלחה`}</span>
@@ -190,6 +191,33 @@ export function CartDrawer() {
                         הסרה
                       </Button>
                     </div>
+                  ) : !showCodeInput && isPromoActive() ? (
+                    <div className="space-y-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full border-foreground"
+                        disabled={isApplyingDiscount}
+                        onClick={() => applyDiscountCode(PROMO_CODE)}
+                      >
+                        {isApplyingDiscount ? <Loader2 className="h-4 w-4 animate-spin" /> : PROMO_CART_LABEL}
+                      </Button>
+                      <button
+                        type="button"
+                        className="text-[11px] text-muted-foreground underline"
+                        onClick={() => setShowCodeInput(true)}
+                      >
+                        יש לי קוד אחר
+                      </button>
+                    </div>
+                  ) : !showCodeInput ? (
+                    <button
+                      type="button"
+                      className="text-[11px] text-muted-foreground underline"
+                      onClick={() => setShowCodeInput(true)}
+                    >
+                      יש לי קוד קופון
+                    </button>
                   ) : (
                     <form
                       className="flex gap-2"

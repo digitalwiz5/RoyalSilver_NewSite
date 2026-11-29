@@ -1,5 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { HOME_ONLY_HANDLES, PRETTY_TO_REAL_HANDLE } from "@/lib/handles";
+import { PROMO_BANNER, isPromoActive } from "@/lib/promo";
 import { ChevronDown, Menu } from "lucide-react";
 import { useState } from "react";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -48,9 +49,11 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border">
       <div className="bg-foreground text-background text-center text-xs py-2 tracking-widest uppercase">
-        {isHomeOnlyProduct
-          ? "משלוח עד הבית ב־29.90 ₪ • 2–5 ימי עסקים"
-          : "משלוח עד הבית ב־29.90 ₪"}
+        {isPromoActive()
+          ? PROMO_BANNER
+          : isHomeOnlyProduct
+            ? "משלוח עד הבית ב־29.90 ₪ • 2–5 ימי עסקים"
+            : "משלוח עד הבית ב־29.90 ₪"}
       </div>
       <div className="container mx-auto px-6 h-16 flex items-center justify-between" dir="rtl">
         <div className="flex items-center gap-2">
