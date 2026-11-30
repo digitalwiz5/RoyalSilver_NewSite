@@ -108,7 +108,7 @@ export function CartDrawer() {
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-col flex-1 pt-6 min-h-0 overflow-y-auto">
+        <div className="flex flex-col flex-1 pt-6 min-h-0 overflow-y-auto overflow-x-hidden">
           {items.length === 0 ? (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
@@ -304,29 +304,32 @@ export function CartDrawer() {
                     </span>
                   </div>
                 </div>
-                <div className="flex justify-between text-base">
-                  <span className="font-serif">סה"כ</span>
-                  <span className="font-medium">
-                    {merchandiseTotal === null ? "מעדכנים את הסכום…" : fmt(merchandiseTotal + shippingCost)}
-                  </span>
-                </div>
-
-
-                <div className="sticky bottom-0 -mx-1 px-1 pt-2 pb-1 bg-background">
-                  <Button
-                    variant="hero"
-                    size="lg"
-                    className="w-full"
-                    disabled={isLoading || isSyncing || isApplyingDiscount || checkingOut}
-                    onClick={handleCheckout}
-                  >
-                    {isLoading || isSyncing || isApplyingDiscount || checkingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : "מעבר לתשלום"}
-                  </Button>
-                </div>
               </div>
             </>
           )}
         </div>
+
+        {items.length > 0 && (
+          // Always visible at the bottom of the drawer, outside the scrolling list,
+          // so shoppers on phones see the checkout button without scrolling.
+          <div className="shrink-0 border-t border-border bg-background pt-3 pb-1 space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="font-serif">סה"כ</span>
+              <span className="font-medium">
+                {merchandiseTotal === null ? "מעדכנים את הסכום…" : fmt(merchandiseTotal + shippingCost)}
+              </span>
+            </div>
+            <Button
+              variant="hero"
+              size="lg"
+              className="w-full"
+              disabled={isLoading || isSyncing || isApplyingDiscount || checkingOut}
+              onClick={handleCheckout}
+            >
+              {isLoading || isSyncing || isApplyingDiscount || checkingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : "מעבר לתשלום"}
+            </Button>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );
