@@ -3,8 +3,8 @@
 export const PROMO_CODE = "HANUKAH10";
 export const PROMO_ENDS_AT = Date.parse("2026-12-13T21:59:59Z");
 /** Free home delivery from this order amount (after discounts) while the promo runs.
- * Must match the Shopify automatic discount "חנוכה - משלוח חינם מעל 199₪". */
-export const FREE_SHIPPING_MIN = 199;
+ * Must match the Shopify automatic discount "חנוכה - משלוח חינם מעל 250₪". */
+export const FREE_SHIPPING_MIN = 250;
 export const PROMO_BANNER = `חנוכה: 10% הנחה עם הקוד ${PROMO_CODE} + משלוח חינם מעל ${FREE_SHIPPING_MIN} ₪`;
 export const PROMO_CART_LABEL = "הפעלת 10% הנחה לחנוכה";
 
