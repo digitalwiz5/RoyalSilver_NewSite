@@ -245,49 +245,6 @@ export function CartDrawer() {
                   {discountError && <p className="text-[11px] text-destructive">{discountError}</p>}
                 </div>
 
-                <div className="space-y-2">
-                  <p className="text-xs tracking-widest uppercase text-muted-foreground">שיטת משלוח</p>
-                  {(Object.keys(SHIPPING_OPTIONS) as ShippingMethod[])
-                    .filter((key) => key === "home")
-                    .map((key) => {
-                    const opt = SHIPPING_OPTIONS[key];
-                    const active = true;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setShippingMethod(key)}
-                        className={`w-full text-right border p-3 transition-colors ${
-                          active ? "border-foreground bg-secondary" : "border-border hover:border-foreground/40"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-2 text-sm">
-                            <span
-                              className={`h-3.5 w-3.5 rounded-full border flex-shrink-0 ${
-                                active ? "border-foreground bg-foreground" : "border-muted-foreground"
-                              }`}
-                            />
-                            {opt.label}
-                          </span>
-                          <span className="text-sm font-medium">
-                            {opt.price === 0 ? "חינם" : fmt(opt.price)}
-                          </span>
-                        </div>
-                        <p className="text-[11px] leading-relaxed text-muted-foreground mt-2">{opt.note}</p>
-                      </button>
-                    );
-                  })}
-                  {requiresHomeDelivery && (
-                    <p className="text-[11px] leading-relaxed text-muted-foreground">
-                      פריטים מסוימים בעגלה נשלחים עד הבית בלבד. דמי המשלוח הכוללים להזמנה הם 29.90 ₪.
-                    </p>
-                  )}
-                  <p className="text-[11px] text-muted-foreground">
-                    יש להזין מספר טלפון תקין וכתובת מלאה בשלב התשלום.
-                  </p>
-                </div>
-
                 <div className="space-y-2 text-sm">
 
                   <div className="flex justify-between">
