@@ -12,7 +12,7 @@ import { ShoppingBag, Minus, Plus, Trash2, Loader2 } from "lucide-react";
 import { useCartStore, SHIPPING_OPTIONS, NO_SHIPPING_HANDLES, type ShippingMethod } from "@/stores/cartStore";
 import { formatPrice, formatSizeValue } from "@/lib/shopify";
 import { IRIS_CODE, IRIS_MESSAGE } from "@/lib/cart-discounts";
-import { PROMO_CODE, PROMO_CART_LABEL, isPromoActive } from "@/lib/promo";
+import { PROMO_CODE, PROMO_CART_LABEL, FREE_SHIPPING_MIN, isPromoActive, qualifiesForFreeShipping } from "@/lib/promo";
 import { CartAddOns } from "@/components/CartAddOns";
 
 export function CartDrawer() {
@@ -48,7 +48,10 @@ export function CartDrawer() {
   const requiresHomeDelivery = false;
   const effectiveShippingMethod: ShippingMethod = "home";
   const allNoShipping = items.length > 0 && items.every((i) => NO_SHIPPING_HANDLES.includes(i.product.node.handle));
-  const shippingCost = allNoShipping ? 0 : SHIPPING_OPTIONS[effectiveShippingMethod].price;
+  const orderTotal = merchandiseTotal ?? totalPrice;
+  const freeShipping = qualifiesForFreeShipping(orderTotal);
+  const shippingCost = allNoShipping || freeShipping ? 0 : SHIPPING_OPTIONS[effectiveShippingMethod].price;
+  const missingForFreeShipping = !allNoShipping && isPromoActive() && !freeShipping ? FREE_SHIPPING_MIN - orderTotal : 0;
   const symbol = currency === "ILS" ? "₪" : currency;
   const fmt = (n: number) =>
     `${n.toLocaleString("he-IL", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}${symbol}`;
@@ -303,6 +306,11 @@ export function CartDrawer() {
                       {shippingCost === 0 ? "חינם" : fmt(shippingCost)}
                     </span>
                   </div>
+                  {missingForFreeShipping > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      חסרים עוד {fmt(missingForFreeShipping)} למשלוח חינם בחנוכה
+                    </p>
+                  )}
                 </div>
               </div>
             </>
