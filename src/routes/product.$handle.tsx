@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import { merchantReturnPolicy, offerShippingDetails } from "@/lib/merchant-policy";
 import oriModel from "@/assets/ori-necklace-model.png.asset.json";
 import oriProduct from "@/assets/ori-necklace-product.png.asset.json";
 import { MAAYAN_HANDLE, MAAYAN_IMAGES } from "@/lib/maayan";
@@ -298,6 +299,8 @@ export const Route = createFileRoute("/product/$handle")({
             availability: loaderData.available
               ? "https://schema.org/InStock"
               : "https://schema.org/OutOfStock",
+            shippingDetails: offerShippingDetails(),
+            hasMerchantReturnPolicy: merchantReturnPolicy(),
           },
         }),
       });
