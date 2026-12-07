@@ -293,6 +293,8 @@ export function CartDrawer() {
             >
               {isLoading || isSyncing || isApplyingDiscount || checkingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : "מעבר לתשלום"}
             </Button>
+            {/* Allpay offers bit on its payment page; Shopify's checkout only shows card logos, so say it here. */}
+            <p className="text-center text-[11px] text-muted-foreground">תשלום מאובטח בכרטיס אשראי או ב־bit</p>
           </div>
         )}
       </SheetContent>

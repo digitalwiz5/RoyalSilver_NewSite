@@ -60,19 +60,7 @@ import { useState, useMemo, useRef, useEffect, type ReactNode } from "react";
 import { PriceDisplay } from "@/components/PriceDisplay";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import {
-  Loader2,
-  ChevronLeft,
-  Truck,
-  RefreshCw,
-  Shield,
-  Sparkles,
-  Gem,
-  Gift,
-  Droplets,
-  Shell,
-
-} from "lucide-react";
+import { Loader2, ChevronLeft, Truck, RefreshCw, Shield, Sparkles, Gem, Gift, Droplets, Shell, CreditCard } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -1292,6 +1280,10 @@ function ProductPage() {
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Shield className="h-4 w-4" />
                 <span>תשלום מאובטח</span>
+              </div>
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <CreditCard className="h-4 w-4" />
+                <span>אשראי או bit</span>
               </div>
             </div>
 
