@@ -54,7 +54,7 @@ const VARIANT_IMAGES: Record<string, Record<string, { url: string; alt: string }
 };
 import { HOME_ONLY_HANDLES } from "@/lib/handles";
 import { pageMeta, canonical, breadcrumbLd, absoluteUrl } from "@/lib/seo";
-import { createFileRoute, Link, useRouter, redirect, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter, useCanGoBack, redirect, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo, useRef, useEffect, type ReactNode } from "react";
 import { PriceDisplay } from "@/components/PriceDisplay";
@@ -513,6 +513,8 @@ function ProductPage() {
   const { handle } = Route.useParams();
   const addItem = useCartStore((s) => s.addItem);
   const isLoading = useCartStore((s) => s.isLoading);
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   const [imgIdx, setImgIdx] = useState(0);
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [imageFit, setImageFit] = useState<Record<number, "contain" | "cover">>({});
@@ -994,6 +996,13 @@ function ProductPage() {
       <div className="container mx-auto px-6 py-8">
         <Link
           to="/"
+          onClick={(event) => {
+            // Return to the page the shopper came from (a category, search or gift page) when it is
+            // on this site; arriving straight from an ad or a shared link still leads to the store.
+            if (!canGoBack) return;
+            event.preventDefault();
+            router.history.back();
+          }}
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-8"
         >
           <ChevronLeft className="h-4 w-4 rotate-180" /> חזרה
@@ -1003,7 +1012,7 @@ function ProductPage() {
           {/* GALLERY */}
           <div id="product-gallery" className="scroll-mt-24 md:sticky md:top-24 self-start">
             <div
-              className={`${isEitan || isLior || isOri || isEfrat || isMaayan || isMatar || isOmer || isGuy || isGuy ? "aspect-square" : "aspect-[3/4]"} bg-secondary overflow-hidden mb-3 touch-pan-y relative`}
+              className={`${isEitan || isLior || isOri || isEfrat || isMaayan || isMatar || isOmer || isGuy || isGuy ? "aspect-square" : "aspect-[3/4]"} bg-secondary overflow-hidden mb-3 touch-pan-y relative ${images.length > 1 ? "cursor-pointer" : ""}`}
               onTouchStart={(event) => {
                 galleryTouchStartX.current = event.touches[0]?.clientX ?? null;
               }}
@@ -1013,6 +1022,16 @@ function ProductPage() {
                 galleryTouchStartX.current = null;
                 if (startX == null || endX == null || Math.abs(endX - startX) < 45) return;
                 moveGallery(endX < startX ? 1 : -1);
+              }}
+              onClick={() => moveGallery(1)}
+              role={images.length > 1 ? "button" : undefined}
+              tabIndex={images.length > 1 ? 0 : undefined}
+              aria-label={images.length > 1 ? "לתמונה הבאה" : undefined}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  moveGallery(1);
+                }
               }}
             >
               {images[activeImg] && (
