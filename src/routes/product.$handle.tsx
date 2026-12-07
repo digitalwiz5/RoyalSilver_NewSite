@@ -702,7 +702,7 @@ function ProductPage() {
   const isSilver925 = /925/.test(textForFaq);
   const isChenHeart = data.handle === "טבעת-כסף-לב";
   const isLia = data.handle === LIA_HANDLE;
-  const isInbal = data.handle === "טבעת-מוסאניט-מתכווננת-חצי-נצח-כסף-925";
+  const isInbal = data.handle === "inbal-moissanite-adjustable-ring";
   const isRing = /טבעת/.test(data.title);
   const isAdjustable = /מתכוונן|מתכווננת/.test(textForFaq);
   const isZircon = /זרקוני|זירקוני/.test(textForFaq);
@@ -917,9 +917,11 @@ function ProductPage() {
     ...(isLia ? [{ q: "ממה עשויה הטבעת?", a: "כסף סטרלינג 925 עם זרקון שקוף בחיתוך מרובע – Princess Cut, בשיבוץ ארבע שיניים." }, { q: "האם האבן היא יהלום?", a: "לא. האבן היא זרקון שקוף." }] : []),
     ...(isInbal
       ? [
-          { q: "ממה עשויה הטבעת?", a: "כסף סטרלינג 925 בגוון כסף, משובצת אבני מואסנייט לאורך החלק העליון." },
+          // Verified with the owner (2026-12): brass base per the maker's spec, moissanite stones, silver tone.
+          // Do not claim sterling silver 925, water resistance or "does not tarnish".
+          { q: "ממה עשויה הטבעת?", a: "מתכת הבסיס היא פליז, לפי מפרט היצרן, בגוון כסף, עם שתי שורות אבני מואסנייט בחלקה העליון." },
+          { q: "האם האבנים הן יהלומים?", a: "לא. האבנים הן מואסנייט." },
           { q: "האם צריך לבחור מידה?", a: "לא. טבעת ענבל היא טבעת מתכווננת, המאפשרת התאמה עדינה של ההיקף למגוון מידות אצבע." },
-          { q: "האם הטבעת עמידה במים?", a: "כן. טבעת ענבל עמידה במים ואינה משחירה, באיכות ברמה הגבוהה ביותר — מתאימה לענידה יומיומית." },
         ]
       : []),
     ...(isEinat
@@ -1345,11 +1347,10 @@ function ProductPage() {
                     </>
                   ) : isInbal ? (
                     <>
-                      <p>• חומר: כסף סטרלינג 925.</p>
-                      <p>• שיבוץ: אבני מואסנייט לאורך החלק העליון של הטבעת.</p>
+                      <p>• מתכת בסיס: פליז, לפי מפרט היצרן.</p>
+                      <p>• שיבוץ: שתי שורות אבני מואסנייט בחיתוך עגול, בחלק העליון בלבד.</p>
                       <p>• גוון: כסף.</p>
-                      <p>• מידה: מתכווננת — מאפשרת התאמה נוחה למגוון מידות אצבע.</p>
-                      <p>• עמידה במים ואינה משחירה — איכות ברמה הגבוהה ביותר, מתאימה לענידה יומיומית.</p>
+                      <p>• מידה: מתכווננת.</p>
                     </>
                   ) : mensBracelet ? (
                     <>
