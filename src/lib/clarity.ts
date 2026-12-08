@@ -7,7 +7,7 @@
  */
 import { NO_TRACKING } from "./safe-mode";
 
-export const CLARITY_PROJECT_ID = "";
+export const CLARITY_PROJECT_ID = "zpsm06so0g";
 
 declare global {
   interface Window {
