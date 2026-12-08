@@ -25,6 +25,15 @@ export const SHAY_VARIANTS = [
 ] as const;
 export const SHAY_IMAGES = [{node:{url:model.url,altText:'עגילי שי מכסף 925 משובצים בזירקונים אובליים על דוגמנית – Royal Silver'}}, ...SHAY_VARIANTS.map(v=>({node:{url:v.image,altText:`עגילי שי בגוון ${v.color}, אבני ${v.size} — המחשה`}})), {node:{url:wornEar.url,altText:'עגילי שי מכסף 925 משובצים בזירקונים אובליים על אוזן דוגמנית – Royal Silver'}}];
 export type ShayProduct = ShopifyProduct['node'] & {descriptionHtml:string};
+/**
+ * Shay's page description is edited in Shopify, on the 3 mm source product (עגיל כסף חישוק אבנים 3 ממ),
+ * so the store team can change it without a site upload. SHAY_DESCRIPTION_HTML is only the fallback
+ * for an empty Shopify description.
+ */
+export function shayDescriptionHtml(source:{descriptionHtml?:string|null}):string{
+ const html=(source.descriptionHtml??'').trim();
+ return html?html:SHAY_DESCRIPTION_HTML;
+}
 export function combineShayProducts(products:ShopifyProduct[]):ShayProduct|null {
  const first=products.find(p=>p.node.id==='gid://shopify/Product/15439679193309')?.node;
  if(!first)return null;
@@ -37,7 +46,7 @@ export function combineShayProducts(products:ShopifyProduct[]):ShayProduct|null 
  if(!edges.length)return null;
  const lowest=edges.reduce((a,b)=>Number(a.node.price.amount)<=Number(b.node.price.amount)?a:b).node.price;
  const createdAt=products.filter(p=>SHAY_SOURCE_HANDLES.includes(p.node.handle)).flatMap(p=>p.node.createdAt?[p.node.createdAt]:[]).sort().at(-1) ?? first.createdAt;
- return {...first,createdAt,handle:SHAY_HANDLE,title:SHAY_TITLE,description:SHAY_SEO.description,descriptionHtml:SHAY_DESCRIPTION_HTML,images:{edges:SHAY_IMAGES},variants:{edges},options:[{name:'גודל האבנים',values:SHAY_SIZES},{name:'צבע',values:SHAY_COLORS}],priceRange:{minVariantPrice:lowest},compareAtPriceRange:undefined};
+ return {...first,createdAt,handle:SHAY_HANDLE,title:SHAY_TITLE,description:SHAY_SEO.description,descriptionHtml:shayDescriptionHtml(first),images:{edges:SHAY_IMAGES},variants:{edges},options:[{name:'גודל האבנים',values:SHAY_SIZES},{name:'צבע',values:SHAY_COLORS}],priceRange:{minVariantPrice:lowest},compareAtPriceRange:undefined};
 }
 export async function fetchShayProduct():Promise<ShayProduct|null>{
  const sources=await Promise.all(SHAY_SOURCE_HANDLES.map(async handle=>{

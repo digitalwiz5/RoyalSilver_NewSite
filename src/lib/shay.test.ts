@@ -32,3 +32,7 @@ describe('Shay original commerce identities',()=>{
   SHAY_VARIANTS.forEach((v,i)=>{assert.equal(shayImageIndex(v.size,v.color),i+1);assert.equal(urls[i+1],v.image);});
  });
 });
+describe('Shay description source',()=>{
+ it('uses the Shopify description of the 3 mm source product',()=>{const src=sources();(src[0].node as any).descriptionHtml='<p>from shopify</p>';assert.equal(combineShayProducts(src)?.descriptionHtml,'<p>from shopify</p>');});
+ it('falls back to the code copy when Shopify is empty',()=>{const p=combineShayProducts(sources());assert.ok(p?.descriptionHtml.includes('קוטר החישוק: 15 מ״מ'));});
+});
