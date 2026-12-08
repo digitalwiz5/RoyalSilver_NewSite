@@ -1,6 +1,7 @@
 import { advertisingAllowed, readConsent } from "./advertising-consent";
 import { NO_TRACKING } from "./safe-mode";
 import { gaCommerce, gaGrant, gaPageView, gaRevoke } from "./google-analytics";
+import { clarityGrant, clarityRevoke } from "./clarity";
 export const META_PIXEL_ID = "2901339290228652";
 type PixelArgs = unknown[];
 interface PixelFunction {
@@ -59,6 +60,7 @@ export function updatePixelConsent(region: string | null) {
       dispatch("consent", "revoke");
     }
     gaRevoke();
+    clarityRevoke();
     granted = false;
     return;
   }
@@ -86,6 +88,7 @@ export function updatePixelConsent(region: string | null) {
   const newlyGranted = !granted;
   granted = true;
   gaGrant();
+  clarityGrant();
   dispatch("consent", "grant");
   if (newlyGranted) { lastPage = null; lastView = null; }
   trackCurrentPage();
