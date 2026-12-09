@@ -60,7 +60,7 @@ import { useState, useMemo, useRef, useEffect, type ReactNode } from "react";
 import { PriceDisplay } from "@/components/PriceDisplay";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Loader2, ChevronLeft, Truck, RefreshCw, Shield, Sparkles, Gem, Gift, Droplets, Shell, CreditCard } from "lucide-react";
+import { Loader2, ChevronLeft, ChevronRight, Truck, RefreshCw, Shield, Sparkles, Gem, Gift, Droplets, Shell, CreditCard } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -512,6 +512,7 @@ function ProductPage() {
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [imageFit, setImageFit] = useState<Record<number, "contain" | "cover">>({});
   const galleryTouchStartX = useRef<number | null>(null);
+  const gallerySwiped = useRef(false);
   // Callback-style ref in state: the product block mounts after async data loads, so observe once it exists.
   const [ctaEl, setCtaEl] = useState<HTMLDivElement | null>(null);
   const [stickyOn, setStickyOn] = useState(false);
@@ -1018,9 +1019,16 @@ function ProductPage() {
                 const endX = event.changedTouches[0]?.clientX;
                 galleryTouchStartX.current = null;
                 if (startX == null || endX == null || Math.abs(endX - startX) < 45) return;
+                gallerySwiped.current = true;
                 moveGallery(endX < startX ? 1 : -1);
               }}
-              onClick={() => moveGallery(1)}
+              onClick={(event) => {
+                // Shoppers tap the photo to see the next one: left half = next, right half = previous (RTL).
+                if (gallerySwiped.current) { gallerySwiped.current = false; return; }
+                if (images.length < 2) return;
+                const box = event.currentTarget.getBoundingClientRect();
+                moveGallery(event.clientX - box.left < box.width / 2 ? 1 : -1);
+              }}
               role={images.length > 1 ? "button" : undefined}
               tabIndex={images.length > 1 ? 0 : undefined}
               aria-label={images.length > 1 ? "לתמונה הבאה" : undefined}
@@ -1051,6 +1059,28 @@ function ProductPage() {
                     }
                   }}
                 />
+              )}
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="התמונה הקודמת"
+                    onClick={(e) => { e.stopPropagation(); moveGallery(-1); }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="absolute top-1/2 -translate-y-1/2 right-2 h-9 w-9 flex items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="התמונה הבאה"
+                    onClick={(e) => { e.stopPropagation(); moveGallery(1); }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="absolute top-1/2 -translate-y-1/2 left-2 h-9 w-9 flex items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                </>
               )}
               {images.length > 1 && (
                 <span className="absolute bottom-3 start-3 bg-background/85 text-foreground text-[11px] tracking-widest px-2.5 py-1" aria-hidden="true">
