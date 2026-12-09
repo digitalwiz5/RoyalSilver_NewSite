@@ -37,6 +37,8 @@ export interface ShopifyProduct {
     description: string;
     handle: string;
     tags?: string[];
+    /** Shopify metafield custom.subtitle (see product-content.ts). */
+    subtitle?: { value: string } | null;
     priceRange: {
       minVariantPrice: { amount: string; currencyCode: string };
     };
@@ -96,6 +98,7 @@ export const PRODUCTS_QUERY = `
       edges {
         node {
           id title description handle createdAt tags
+          subtitle: metafield(namespace: "custom", key: "subtitle") { value }
           priceRange { minVariantPrice { amount currencyCode } }
           compareAtPriceRange { minVariantPrice { amount currencyCode } }
           images(first: 5) { edges { node { url altText } } }
@@ -121,6 +124,10 @@ export const PRODUCT_BY_HANDLE_QUERY = `
     productByHandle(handle: $handle) {
       id title description descriptionHtml handle createdAt tags
       materials: metafield(namespace: "custom", key: "materials") { value }
+      subtitle: metafield(namespace: "custom", key: "subtitle") { value }
+      highlights: metafield(namespace: "custom", key: "highlights") { value }
+      faq: metafield(namespace: "custom", key: "faq") { value }
+      seo { title description }
       priceRange { minVariantPrice { amount currencyCode } }
       compareAtPriceRange { minVariantPrice { amount currencyCode } }
       images(first: 10) { edges { node { url altText } } }

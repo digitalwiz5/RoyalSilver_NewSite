@@ -81,6 +81,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { useCartSync } from "@/hooks/useCartSync";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
+import { metafieldList, parseFaq, productSubtitle } from "@/lib/product-content";
 import { EFRAT_HANDLE, LOTUS_HANDLE, ORI_HANDLE, isVisibleVariant } from "@/lib/visible-variants";
 
 const SEO_OVERRIDES: Record<string, { title: string; description: string }> = {
@@ -237,6 +238,8 @@ export const Route = createFileRoute("/product/$handle")({
         price: (p.priceRange?.minVariantPrice?.amount as string | undefined) ?? null,
         currency: (p.priceRange?.minVariantPrice?.currencyCode as string | undefined) ?? "ILS",
         available: variants.some((v) => v.node.availableForSale),
+        seoTitle: ((p as { seo?: { title?: string | null } | null }).seo?.title ?? "").trim() || null,
+        seoDescription: ((p as { seo?: { description?: string | null } | null }).seo?.description ?? "").trim() || null,
       };
     } catch {
       return null;
@@ -246,8 +249,10 @@ export const Route = createFileRoute("/product/$handle")({
     const handle = decodeURIComponent(params.handle);
     const override = SEO_OVERRIDES[REAL_TO_PRETTY_HANDLE[realHandle(handle)] ?? handle];
     const name = loaderData?.title ?? handle.replace(/-/g, " ");
-    const title = override?.title ?? `${name} | Royal Silver`;
+    // Shopify's SEO fields (product → "Search engine listing") win; the code table is a legacy fallback.
+    const title = loaderData?.seoTitle ?? override?.title ?? `${name} | Royal Silver`;
     const description =
+      loaderData?.seoDescription ??
       override?.description ??
       (loaderData?.description ||
         `${name} מקולקציית Royal Silver. משלוח עד הבית ב־29.90 ₪ ו־14 יום להחזרה.`);
@@ -707,22 +712,13 @@ function ProductPage() {
   const isAdjustable = /מתכוונן|מתכווננת/.test(textForFaq);
   const isZircon = /זרקוני|זירקוני/.test(textForFaq);
 
-  const subtitle = isShay ? SHAY_SUBTITLE : SUBTITLES[REAL_TO_PRETTY_HANDLE[data.handle] ?? data.handle] || "";
+  const subtitle = productSubtitle(data, isShay ? SHAY_SUBTITLE : SUBTITLES[REAL_TO_PRETTY_HANDLE[data.handle] ?? data.handle] || "");
 
   const isShellSet = /קונכיות/.test(data.title);
   const isShirleySet = /שירלי/.test(data.title);
   const isNoySet = /סט נוי/.test(data.title);
   const isTahel = /תהל/.test(data.title);
-  const displayedHtmlRest = isShirleySet
-    ? rawHtml
-        .replace(/חומר בסיס:\s*(?:פלדת אל[־-]חלד(?:\s*\(Stainless Steel\))?|Stainless Steel)/gi, "חומר בסיס: נחושת")
-        .replace(/ציפוי:\s*ציפוי בגוון רוז[־-]גולד בתהליך Electroplating/gi, "ציפוי: בגוון זהב 14K (585)")
-        .replace(/אבן מרכזית:\s*אבן סינתטית בגוון אמרלד\s*\(Simulated Emerald\)/gi, "אבן מרכזית: זירקוניה בגוון ירוק")
-        .replace(/אבנים משובצות:\s*[^<]*/gi, "אבנים משובצות: זירקוניה שקופה")
-        .replace(/Stainless Steel/gi, "נחושת")
-        .replace(/Simulated Emerald/gi, "זירקוניה בגוון ירוק")
-        .replace(/כסף\s*(?:סטרלינג\s*)?(?:S?925|925S)/gi, "")
-    : rawHtml;
+  const displayedHtmlRest = rawHtml;
   // Products whose price depends on the chosen size show "starting from" until a size is picked.
   const hasPriceRange =
     new Set(
@@ -759,7 +755,11 @@ function ProductPage() {
       ? "בחרי את קוטר העגיל המתאים לסגנון שלך – ממראה עדין ויומיומי ועד למראה בולט."
       : "בחרי את גודל האבן המתאים לסגנון שלך – ממראה יומיומי ועד למראה יוקרתי ובולט.";
 
-  const trustBadges: { icon: typeof Gem; label: string }[] = [
+  const shopifyHighlights = metafieldList((data as { highlights?: { value?: string } | null }).highlights);
+  const BADGE_ICONS = [Gem, Sparkles, Shield, Gift];
+  const trustBadges: { icon: typeof Gem; label: string }[] = shopifyHighlights.length
+    ? shopifyHighlights.map((label, i) => ({ icon: BADGE_ICONS[i % BADGE_ICONS.length], label }))
+    : [
     ...(isShay ? [{ icon: Gem, label: "כסף סטרלינג 925" }, { icon: Sparkles, label: "חמש אבני זירקון אובליות בכל עגיל" }] : mensBracelet
       ? [
           { icon: Sparkles, label: "עיצוב נקי וגברי" },
@@ -858,7 +858,12 @@ function ProductPage() {
     // Shipping and secure-payment reassurance lives once, next to the price note and under the add-to-cart button.
   ];
 
-  const faq: { q: string; a: string }[] = [
+  const shopifyFaq = parseFaq((data as { faq?: { value?: string } | null }).faq?.value);
+  const shippingFaq = isHomeOnly && !isLia
+    ? { q: "תוך כמה זמן המשלוח מגיע?", a: "פריט זה נשלח עד הבית בלבד ב־29.90 ₪, תוך 2–5 ימי עסקים." }
+    : { q: "כמה עולה המשלוח?", a: "משלוח עד הבית — 29.90 ₪ בכל סכום קנייה." };
+  const warrantyFaq = { q: "האם יש אחריות על המוצר?", a: "אנחנו עומדים מאחורי איכות התכשיטים שלנו. אם קיבלת מוצר פגום או שגוי — נחליף או נזכה בהתאם למדיניות האתר." };
+  const faq: { q: string; a: string }[] = shopifyFaq.length ? [...shopifyFaq, shippingFaq, warrantyFaq] : [
     ...(isShay ? [
       { q: "ממה עשויים עגילי שי?", a: "כסף סטרלינג 925, עם חמש אבני זירקון שקופות בחיתוך אובלי בכל עגיל וסגירת קליק." },
       { q: "האם האבנים הן יהלומים?", a: "לא. האבנים הן זירקונים, והגוונים זהב ורוז גולד אינם זהב מלא." },
@@ -946,10 +951,8 @@ function ProductPage() {
           { q: "האם הם מתאימים כמתנה?", a: "בהחלט. העיצוב הקלאסי והאלגנטי הופך אותם למתנה נהדרת." },
         ]
       : []),
-    isHomeOnly && !isLia
-      ? { q: "תוך כמה זמן המשלוח מגיע?", a: "פריט זה נשלח עד הבית בלבד ב־29.90 ₪, תוך 2–5 ימי עסקים." }
-      : { q: "כמה עולה המשלוח?", a: "משלוח עד הבית — 29.90 ₪ בכל סכום קנייה." },
-    { q: "האם יש אחריות על המוצר?", a: "אנחנו עומדים מאחורי איכות התכשיטים שלנו. אם קיבלת מוצר פגום או שגוי — נחליף או נזכה בהתאם למדיניות האתר." },
+    shippingFaq,
+    warrantyFaq,
   ];
 
 
@@ -1328,7 +1331,13 @@ function ProductPage() {
                   חומרים ואיכות
                 </AccordionTrigger>
                 <AccordionContent className="text-foreground/80 leading-relaxed space-y-2">
-                  {isShay ? (
+                  {materialsLines(data).length > 0 ? (
+                    <>
+                      {materialsLines(data).map((line) => (
+                        <p key={line}>• {line}</p>
+                      ))}
+                    </>
+                  ) : isShay ? (
                     <>
                       <p>• חומר: כסף סטרלינג 925.</p>
                       <p>• אבנים: חמש אבני זירקון שקופות בחיתוך אובלי בכל עגיל, לא יהלומים.</p>
@@ -1441,32 +1450,11 @@ function ProductPage() {
                       <p>• עיצוב: מגן דוד משובץ עם האות ה׳.</p>
                       <p>• גוון זמין באתר: לבן.</p>
                     </>
-                  ) : materialsLines(data).length > 0 ? (
-                    <>
-                      {materialsLines(data).map((line) => (
-                        <p key={line}>• {line}</p>
-                      ))}
-                    </>
                   ) : (
                     <p>פרטי החומרים מופיעים בתיאור המוצר.</p>
                   )}
                 </AccordionContent>
               </AccordionItem>
-              {isShirleySet && (
-                <AccordionItem value="product-details">
-                  <AccordionTrigger className="text-sm tracking-widest uppercase">
-                    פרטי המוצר
-                  </AccordionTrigger>
-                  <AccordionContent className="text-foreground/80 leading-relaxed space-y-2">
-                    <p>• הסט כולל: שרשרת + זוג עגילים תואמים</p>
-                    <p>• גוון: זהב חם</p>
-                    <p>• אבן מרכזית: זירקוניה בגוון ירוק</p>
-                    <p>• אבנים משובצות: זירקוניה שקופה</p>
-                    <p>• חומר בסיס: נחושת</p>
-                    <p>• ציפוי: בגוון זהב 14K (585)</p>
-                  </AccordionContent>
-                </AccordionItem>
-              )}
               {faq.map((f, i) => (
                 <AccordionItem key={i} value={`faq-${i}`}>
                   <AccordionTrigger className="text-sm tracking-widest uppercase text-right">

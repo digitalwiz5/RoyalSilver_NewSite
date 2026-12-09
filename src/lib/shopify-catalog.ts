@@ -16,6 +16,9 @@ export type CatalogProduct = ShopifyProduct["node"] & {
   descriptionHtml?: string;
   /** Shopify product metafield custom.materials (list of single-line texts), shown under "חומרים ואיכות". */
   materials?: { value: string } | null;
+  highlights?: { value: string } | null;
+  faq?: { value: string } | null;
+  seo?: { title: string | null; description: string | null } | null;
 };
 
 /** Lines of the custom.materials metafield; empty when the field is missing or malformed. */

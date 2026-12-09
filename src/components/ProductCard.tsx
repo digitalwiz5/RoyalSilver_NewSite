@@ -5,6 +5,7 @@ import { prettyHandle, type ShopifyProduct } from "@/lib/shopify";
 import { PriceDisplay } from "@/components/PriceDisplay";
 
 import { subtitleForHandle } from "@/lib/subtitles";
+import { productSubtitle } from "@/lib/product-content";
 import { Loader2 } from "lucide-react";
 import { MAAYAN_HANDLE, MAAYAN_IMAGES } from "@/lib/maayan";
 import { MATAR_HANDLE } from "@/lib/matar";
@@ -39,11 +40,11 @@ export function ProductCard({ product, categorySlug }: { product: ShopifyProduct
         : node.variants.edges[0]?.node;
   const allImages = node.handle === EITAN_HANDLE ? eitanImages(node) : node.handle === IDAN_HANDLE ? IDAN_IMAGES : node.handle === MAAYAN_HANDLE ? MAAYAN_IMAGES : node.handle === OMER_HANDLE ? guyImages(node) : node.images.edges;
   const images = allImages;
-  const subtitle = subtitleForHandle(node.handle);
+  const subtitle = productSubtitle(node, node.handle === SHAY_HANDLE ? SHAY_SUBTITLE : subtitleForHandle(node.handle));
   const isMensBraceletCard = categorySlug === "men-bracelets";
   const cardCopy = isMensBraceletCard
     ? mensBraceletCardCopy(node.title, node.variants.edges.map(({ node: item }) => item.sku), subtitle || node.description)
-    : { title: node.handle === SHAY_HANDLE ? "עגילי שי" : node.title, description: node.handle === SHAY_HANDLE ? SHAY_SUBTITLE : subtitle };
+    : { title: node.handle === SHAY_HANDLE ? "עגילי שי" : node.title, description: subtitle };
   const hasPriceRange = new Set(node.variants.edges.map((v) => v.node.price.amount)).size > 1;
   const needsSelection = requiresProductSelection(node) && node.handle !== "שרשרת-מגן-דוד-ה-לבן";
 

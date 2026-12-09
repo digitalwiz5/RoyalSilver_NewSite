@@ -46,7 +46,7 @@ export function combineShayProducts(products:ShopifyProduct[]):ShayProduct|null 
  if(!edges.length)return null;
  const lowest=edges.reduce((a,b)=>Number(a.node.price.amount)<=Number(b.node.price.amount)?a:b).node.price;
  const createdAt=products.filter(p=>SHAY_SOURCE_HANDLES.includes(p.node.handle)).flatMap(p=>p.node.createdAt?[p.node.createdAt]:[]).sort().at(-1) ?? first.createdAt;
- return {...first,createdAt,handle:SHAY_HANDLE,title:SHAY_TITLE,description:SHAY_SEO.description,descriptionHtml:shayDescriptionHtml(first),images:{edges:SHAY_IMAGES},variants:{edges},options:[{name:'גודל האבנים',values:SHAY_SIZES},{name:'צבע',values:SHAY_COLORS}],priceRange:{minVariantPrice:lowest},compareAtPriceRange:undefined};
+ return {...first,createdAt,handle:SHAY_HANDLE,title:SHAY_TITLE,description:SHAY_SEO.description,descriptionHtml:shayDescriptionHtml(first as {descriptionHtml?:string|null}),images:{edges:SHAY_IMAGES},variants:{edges},options:[{name:'גודל האבנים',values:SHAY_SIZES},{name:'צבע',values:SHAY_COLORS}],priceRange:{minVariantPrice:lowest},compareAtPriceRange:undefined};
 }
 export async function fetchShayProduct():Promise<ShayProduct|null>{
  const sources=await Promise.all(SHAY_SOURCE_HANDLES.map(async handle=>{
