@@ -12,7 +12,7 @@ import { ShoppingBag, Minus, Plus, Trash2, Loader2 } from "lucide-react";
 import { useCartStore, SHIPPING_OPTIONS, NO_SHIPPING_HANDLES, type ShippingMethod } from "@/stores/cartStore";
 import { formatPrice, formatSizeValue } from "@/lib/shopify";
 import { IRIS_CODE, IRIS_MESSAGE } from "@/lib/cart-discounts";
-import { PROMO_CODE, PROMO_CART_LABEL, FREE_SHIPPING_MIN, isPromoActive, qualifiesForFreeShipping } from "@/lib/promo";
+import { PROMO_CODE, PROMO_CART_LABEL, FREE_SHIPPING_MIN, OPEN_CART_EVENT, isPromoActive, qualifiesForFreeShipping } from "@/lib/promo";
 import { CartAddOns } from "@/components/CartAddOns";
 
 export function CartDrawer() {
@@ -56,6 +56,12 @@ export function CartDrawer() {
   const fmt = (n: number) =>
     `${n.toLocaleString("he-IL", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}${symbol}`;
 
+
+  useEffect(() => {
+    const openCart = () => setOpen(true);
+    window.addEventListener(OPEN_CART_EVENT, openCart);
+    return () => window.removeEventListener(OPEN_CART_EVENT, openCart);
+  }, []);
 
   useEffect(() => {
     if (open) syncCart();
@@ -263,11 +269,6 @@ export function CartDrawer() {
                       {shippingCost === 0 ? "חינם" : fmt(shippingCost)}
                     </span>
                   </div>
-                  {missingForFreeShipping > 0 && (
-                    <p className="text-xs text-muted-foreground">
-                      חסרים עוד {fmt(missingForFreeShipping)} למשלוח חינם בחנוכה
-                    </p>
-                  )}
                 </div>
               </div>
             </>
@@ -278,6 +279,14 @@ export function CartDrawer() {
           // Always visible at the bottom of the drawer, outside the scrolling list,
           // so shoppers on phones see the checkout button without scrolling.
           <div className="shrink-0 border-t border-border bg-background pt-3 pb-1 space-y-2">
+            {!allNoShipping && freeShipping && (
+              <p className="text-xs text-center font-medium">✓ משלוח חינם להזמנה הזו</p>
+            )}
+            {missingForFreeShipping > 0 && (
+              <p className="text-xs text-center text-muted-foreground">
+                חסרים עוד {fmt(missingForFreeShipping)} למשלוח חינם
+              </p>
+            )}
             <div className="flex justify-between text-sm">
               <span className="font-serif">סה"כ</span>
               <span className="font-medium">
