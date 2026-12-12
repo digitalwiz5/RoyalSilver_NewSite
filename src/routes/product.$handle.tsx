@@ -52,6 +52,7 @@ const VARIANT_IMAGES: Record<string, Record<string, { url: string; alt: string }
   },
 };
 import { HOME_ONLY_HANDLES } from "@/lib/handles";
+import { FREE_SHIPPING_MIN, isPromoActive, productShippingText } from "@/lib/promo";
 import { pageMeta, canonical, breadcrumbLd, absoluteUrl } from "@/lib/seo";
 import { createFileRoute, Link, useRouter, redirect, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -1136,9 +1137,7 @@ function ProductPage() {
             )}
 
             <p className="text-xs text-muted-foreground mb-8">
-              {isHomeOnly && !isLia
-                ? 'המחיר כולל מע"מ • משלוח עד הבית בלבד ב־29.90 ₪ • 2–5 ימי עסקים'
-                : 'המחיר כולל מע"מ • משלוח עד הבית ב־29.90 ₪'}
+              {`המחיר כולל מע"מ • ${productShippingText(variant ? parseFloat(variant.price.amount) : 0, isHomeOnly && !isLia)}`}
             </p>
 
             {/* TRUST BADGES */}
@@ -1291,7 +1290,7 @@ function ProductPage() {
             <div className="grid grid-cols-2 gap-3 mt-6 text-xs">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Truck className="h-4 w-4" />
-                <span>{isHomeOnly && !isLia ? "עד הבית 29.90 ₪ • 2–5 ימי עסקים" : "משלוח עד הבית ב־29.90 ₪"}</span>
+                <span>{productShippingText(variant ? parseFloat(variant.price.amount) : 0, isHomeOnly && !isLia)}</span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <RefreshCw className="h-4 w-4" />
@@ -1330,6 +1329,7 @@ function ProductPage() {
                       <p>• משלוח עד הבית — 29.90 ₪ בכל סכום קנייה.</p>
                     </>
                   )}
+                  {isPromoActive() && <p>• בחנוכה: משלוח חינם בהזמנה מעל {FREE_SHIPPING_MIN} ₪.</p>}
                   <p>• ניתן להחזיר את המוצר תוך 14 יום מקבלתו, באריזה המקורית וללא שימוש.</p>
                 </AccordionContent>
               </AccordionItem>

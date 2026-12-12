@@ -9,6 +9,7 @@ import { HOME_ONLY_HANDLES } from "@/lib/handles";
 import { trackCommerce } from "@/lib/meta-pixel";
 import { SAFE_MODE } from "@/lib/safe-mode";
 import { toast } from "sonner";
+import { OPEN_CART_EVENT } from "@/lib/promo";
 import { IRIS_CODE, readDiscountCost, singleDiscountCode } from "@/lib/cart-discounts";
 
 
@@ -379,7 +380,8 @@ export const useCartStore = create<CartStore>()(
             else await get().refreshCartCost();
           }
           set({ isLoading: false });
-          if (added) toast.success("נוסף לסל", { description: item.product.node.title, duration: 2500 });
+          // Open the cart so the shopper sees the item and the checkout button right away.
+          if (added) window.dispatchEvent(new Event(OPEN_CART_EVENT));
           else toast.error("לא הצלחנו להוסיף לסל. נסו שוב.");
         }
       },
