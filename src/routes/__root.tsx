@@ -15,6 +15,7 @@ import { AccessibilityWidget } from "@/components/AccessibilityWidget";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { AdvertisingConsent } from "@/components/AdvertisingConsent";
 import { DiscountBenefit } from "@/components/DiscountBenefit";
+import { SignupPopup } from "@/components/SignupPopup";
 
 function NotFoundComponent() {
   return (
@@ -136,6 +137,7 @@ function RootComponent() {
       <DiscountBenefit />
       <Outlet />
       <AdvertisingConsent />
+      <SignupPopup />
     </QueryClientProvider>
   );
 }
