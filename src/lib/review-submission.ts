@@ -55,3 +55,23 @@ export function reviewFields(review: ReviewSubmission, now: number = Date.now())
     { key: "verified_purchase", value: "false" },
   ];
 }
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Owner notification for a new review, with a link straight to the draft in Shopify admin. */
+export function reviewEmail(review: ReviewSubmission, metaobjectId: string, productTitle: string) {
+  const id = metaobjectId.split("/").pop() ?? "";
+  const adminUrl = `https://admin.shopify.com/store/hc2k41-jj/content/metaobjects/entries/customer_review/${id}`;
+  const stars = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+  const subject = `ביקורת חדשה ממתינה לאישור: ${review.name} (${review.rating}/5)`;
+  const html = `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222">
+<p><b>התקבלה ביקורת חדשה באתר.</b> היא שמורה בשופיפיי כטיוטה ולא מופיעה באתר עד שתאשרו אותה.</p>
+<p><b>מוצר:</b> ${escapeHtml(productTitle || "לא זוהה")}<br>
+<b>שם:</b> ${escapeHtml(review.name)}<br>
+<b>דירוג:</b> <span style="color:#b8860b">${stars}</span></p>
+<blockquote style="margin:0;padding:8px 12px;border-right:3px solid #ccc;background:#f7f7f7;white-space:pre-line">${escapeHtml(review.text)}</blockquote>
+<p><a href="${adminUrl}">לפתיחת הביקורת בשופיפיי</a> · כדי לפרסם: לשנות סטטוס ל"פעיל" ולשמור.</p>
+</div>`;
+  return { subject, html };
+}

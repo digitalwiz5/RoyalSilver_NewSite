@@ -31,3 +31,14 @@ test("builds unverified metaobject fields dated in Israel time", () => {
     review_date: "2026-12-14", verified_purchase: "false",
   });
 });
+
+import { reviewEmail } from "./review-submission";
+
+test("owner email escapes customer text and links to the draft in Shopify admin", () => {
+  const { subject, html } = reviewEmail({ ...good, name: "דנה <x>", rating: 4 }, "gid://shopify/Metaobject/691014205661", "עגילי לירן");
+  assert.match(subject, /דנה <x> \(4\/5\)/);
+  assert.ok(html.includes("דנה &lt;x&gt;"));
+  assert.ok(!html.includes("<x>"));
+  assert.ok(html.includes("★★★★☆"));
+  assert.ok(html.includes("/content/metaobjects/entries/customer_review/691014205661"));
+});

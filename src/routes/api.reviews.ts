@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { reviewFields, validateReview } from "@/lib/review-submission";
 import { adminConfigured, adminGraphql } from "@/lib/shopify-admin.server";
+import { notifyNewReview } from "@/lib/review-notify.server";
 
 const CREATE_REVIEW = `
   mutation CreateReview($metaobject: MetaobjectCreateInput!) {
@@ -60,6 +61,7 @@ export const Route = createFileRoute("/api/reviews")({
             console.error("review create failed", JSON.stringify(payload?.userErrors ?? data));
             return json({ ok: false, error: "לא הצלחנו לשמור את הביקורת. נסי שוב." }, 502);
           }
+          await notifyNewReview(result.value, payload.metaobject.id);
           return json({ ok: true });
         } catch (error) {
           console.error("review create error", error);
