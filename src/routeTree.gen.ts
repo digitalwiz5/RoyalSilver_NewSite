@@ -19,6 +19,7 @@ import { Route as ReturnsRouteImport } from './routes/returns'
 import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ApiReviewsRouteImport } from './routes/api.reviews'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 import { Route as DiscountCodeRouteImport } from './routes/discount.$code'
 import { Route as ProductHandleRouteImport } from './routes/product.$handle'
@@ -74,6 +75,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiReviewsRoute = ApiReviewsRouteImport.update({
+  id: '/api/reviews',
+  path: '/api/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategorySlugRoute = CategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/shipping': typeof ShippingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/reviews': typeof ApiReviewsRoute
   '/category/$slug': typeof CategorySlugRoute
   '/discount/$code': typeof DiscountCodeRoute
   '/product/$handle': typeof ProductHandleRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/shipping': typeof ShippingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/reviews': typeof ApiReviewsRoute
   '/category/$slug': typeof CategorySlugRoute
   '/discount/$code': typeof DiscountCodeRoute
   '/product/$handle': typeof ProductHandleRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/shipping': typeof ShippingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/reviews': typeof ApiReviewsRoute
   '/category/$slug': typeof CategorySlugRoute
   '/discount/$code': typeof DiscountCodeRoute
   '/product/$handle': typeof ProductHandleRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/reviews'
     | '/category/$slug'
     | '/discount/$code'
     | '/product/$handle'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/reviews'
     | '/category/$slug'
     | '/discount/$code'
     | '/product/$handle'
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/reviews'
     | '/category/$slug'
     | '/discount/$code'
     | '/product/$handle'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   ShippingRoute: typeof ShippingRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  ApiReviewsRoute: typeof ApiReviewsRoute
   CategorySlugRoute: typeof CategorySlugRoute
   DiscountCodeRoute: typeof DiscountCodeRoute
   ProductHandleRoute: typeof ProductHandleRoute
@@ -284,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/reviews': {
+      id: '/api/reviews'
+      path: '/api/reviews'
+      fullPath: '/api/reviews'
+      preLoaderRoute: typeof ApiReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/category/$slug': {
       id: '/category/$slug'
       path: '/category/$slug'
@@ -326,6 +346,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShippingRoute: ShippingRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  ApiReviewsRoute: ApiReviewsRoute,
   CategorySlugRoute: CategorySlugRoute,
   DiscountCodeRoute: DiscountCodeRoute,
   ProductHandleRoute: ProductHandleRoute,

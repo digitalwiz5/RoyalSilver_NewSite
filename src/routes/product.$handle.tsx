@@ -1509,7 +1509,7 @@ function ProductPage() {
           </section>
         )}
 
-        <ProductReviews handle={data.handle} />
+        <ProductReviews handle={data.handle} productId={data.id} productTitle={data.title} />
 
         <RelatedProducts
           product={{ id: data.id, title: data.title, handle: data.handle, tags: data.tags }}

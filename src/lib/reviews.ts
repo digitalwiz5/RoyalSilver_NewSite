@@ -10,10 +10,13 @@ export interface Review {
   name: string;
   text: string;
   rating: number;
+  productId: string | null;
   productHandle: string | null;
   productTitle: string | null;
   photoUrl: string | null;
   date: string | null;
+  /** Owner-checked purchase; only then the site says "קנתה באתר". */
+  verified: boolean;
 }
 
 const REVIEWS_QUERY = `
@@ -25,7 +28,7 @@ const REVIEWS_QUERY = `
           key
           value
           reference {
-            ... on Product { handle title }
+            ... on Product { id handle title }
             ... on MediaImage { image { url(transform: { maxWidth: 600 }) } }
           }
         }
@@ -37,7 +40,7 @@ const REVIEWS_QUERY = `
 type Field = {
   key: string;
   value: string | null;
-  reference?: { handle?: string; title?: string; image?: { url: string } } | null;
+  reference?: { id?: string; handle?: string; title?: string; image?: { url: string } } | null;
 };
 
 export function parseReviews(nodes: Array<{ id: string; fields: Field[] }>): Review[] {
@@ -50,10 +53,12 @@ export function parseReviews(nodes: Array<{ id: string; fields: Field[] }>): Rev
         name: (f("customer_name")?.value || "").trim(),
         text: (f("text")?.value || "").trim(),
         rating,
+        productId: f("product")?.reference?.id ?? null,
         productHandle: f("product")?.reference?.handle ?? null,
         productTitle: f("product")?.reference?.title ?? null,
         photoUrl: f("photo")?.reference?.image?.url ?? null,
         date: f("review_date")?.value ?? null,
+        verified: f("verified_purchase")?.value === "true",
       };
     })
     .filter((r) => r.name && r.text)
@@ -69,9 +74,10 @@ export async function fetchReviews(): Promise<Review[]> {
   }
 }
 
-/** Reviews of this product first; when it has none, the store's latest reviews. */
-export function reviewsForProduct(all: Review[], handle: string, max = 6) {
-  const own = all.filter((r) => r.productHandle === handle);
+/** Reviews of this product first; when it has none, the store's latest reviews.
+ * Matches by product ID too, so presentation products (Shay) find reviews of their source product. */
+export function reviewsForProduct(all: Review[], handle: string, max = 6, productId?: string) {
+  const own = all.filter((r) => r.productHandle === handle || (productId && r.productId === productId));
   if (own.length) return { reviews: own.slice(0, max), ownProduct: true };
   return { reviews: all.slice(0, 3), ownProduct: false };
 }
