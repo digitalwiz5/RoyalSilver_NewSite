@@ -12,6 +12,7 @@ import { SHAY_HANDLE, SHAY_IMAGES, SHAY_SUBTITLE, SHAY_SEO, fetchShayProduct, sh
 import { ShaySelectors } from "@/components/ShaySelectors";
 import { fetchCatalogProduct, materialsLines } from "@/lib/shopify-catalog";
 import { RelatedProducts } from "@/components/RelatedProducts";
+import { ProductReviews } from "@/components/ProductReviews";
 import { exactVariant, variantGalleryImages, variantShownByPrimaryImage } from "@/lib/product-presentation";
 import { setProductView } from "@/lib/meta-pixel";
 import { LIOR_HANDLE, liorGalleryImages } from "@/lib/lior";
@@ -1507,6 +1508,8 @@ function ProductPage() {
             </div>
           </section>
         )}
+
+        <ProductReviews handle={data.handle} />
 
         <RelatedProducts
           product={{ id: data.id, title: data.title, handle: data.handle, tags: data.tags }}

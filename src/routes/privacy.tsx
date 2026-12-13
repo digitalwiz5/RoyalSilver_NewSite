@@ -105,6 +105,11 @@ function PrivacyPage() {
                 <p className="text-muted-foreground mt-1">The Site uses cookies for operation, analytics and marketing.</p>
               </div>
               <div>
+                <h3 className="font-semibold mb-1">דיוור במייל | Email newsletter</h3>
+                <p>מי שנרשמת לקבלת קוד ההנחה ומסמנת הסכמה לדיוור, כתובת המייל שלה נשמרת בשופיפיי כלקוחה שהסכימה לקבל עדכונים ומבצעים. אפשר להסיר את ההסכמה בכל עת דרך קישור ההסרה שבכל מייל או בפנייה אלינו.</p>
+                <p className="text-muted-foreground mt-1">If you sign up for the discount code and tick the consent box, your email is stored in Shopify as a customer who agreed to receive marketing emails. You can unsubscribe at any time.</p>
+              </div>
+              <div>
                 <h3 className="font-semibold mb-1">Meta Pixel והסכמת פרסום | Advertising privacy</h3>
                 <p>Royal Silver משתמשת בפיקסל של Meta (Facebook ו־Instagram) למדידת צפייה בעמודים ובמוצרים, הוספה לסל ולשיפור מודעות. כאשר המעקב מותר, נשלחים ל־Meta כתובת עמוד ללא פרטי קשר, מזהי מוצרים ווריאציות, סכומים ומטבע, פרטי דפדפן, כתובת IP ומזהי עוגיות כגון _fbp ו־_fbc. אין באתר זה העברת אימייל, טלפון או מזהה לקוח לצורך התאמה מתקדמת, ואין דיווח התחלת תשלום, רכישה או Conversions API נוסף מהאתר. התשלום מתבצע בשופיפיי, שם התחלת תשלום נמדדת בנפרד וחלות הגדרות הפרטיות והמעקב של התשלום.</p>
                 <p className="mt-2">באזורים המחייבים הסכמה, או כשהאזור אינו ידוע, המעקב חסום עד לקבלת עוגיות פרסום. בשאר האזורים המעקב מופעל בכפוף לדחייה מפורשת ולאותות פרטיות בדפדפן. אפשר לדחות באותה קלות כמו לקבל, ולבטל בכל עת באמצעות „הגדרות עוגיות” בתחתית האתר; הביטול חל מיד וגם בלשוניות אחרות. עוגיות תפעוליות של הסל נשארות זמינות. הבחירה, מועד הבחירה, האזור, מזהה מקומי אקראי ונוסח ההודעה נשמרים בדפדפן, כולל תיעוד הסכמה קודמת כשמבטלים אותה. מחיקת אחסון הדפדפן מוחקת תיעוד מקומי זה.</p>
