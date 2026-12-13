@@ -9,8 +9,12 @@ import { SHOPIFY_STORE_PERMANENT_DOMAIN } from "@/lib/shopify";
 const ADMIN_API_VERSION = "2025-07";
 let cached: { token: string; expiresAt: number } | undefined;
 
+// Pasted secrets can carry stray spaces or line breaks.
+const clientId = () => (process.env.SHOPIFY_ADMIN_CLIENT_ID ?? "").trim();
+const clientSecret = () => (process.env.SHOPIFY_ADMIN_CLIENT_SECRET ?? "").trim();
+
 export function adminConfigured(): boolean {
-  return Boolean(process.env.SHOPIFY_ADMIN_CLIENT_ID && process.env.SHOPIFY_ADMIN_CLIENT_SECRET);
+  return Boolean(clientId() && clientSecret());
 }
 
 async function adminToken(): Promise<string> {
@@ -20,11 +24,15 @@ async function adminToken(): Promise<string> {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "client_credentials",
-      client_id: process.env.SHOPIFY_ADMIN_CLIENT_ID ?? "",
-      client_secret: process.env.SHOPIFY_ADMIN_CLIENT_SECRET ?? "",
+      client_id: clientId(),
+      client_secret: clientSecret(),
     }),
   });
-  if (!res.ok) throw new Error(`Admin token request failed: ${res.status}`);
+  if (!res.ok) {
+    // Shopify's reason (e.g. shop_not_permitted, invalid_client); it never contains the secret.
+    const reason = (await res.text().catch(() => "")).slice(0, 300);
+    throw new Error(`Admin token request failed: ${res.status} ${reason} (client id ${clientId().slice(0, 6)}…, length ${clientId().length}/${clientSecret().length})`);
+  }
   const data = (await res.json()) as { access_token: string; expires_in: number };
   cached = { token: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 };
   return data.access_token;
