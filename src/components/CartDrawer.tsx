@@ -14,6 +14,7 @@ import { formatPrice, formatSizeValue } from "@/lib/shopify";
 import { IRIS_CODE, IRIS_MESSAGE } from "@/lib/cart-discounts";
 import { PROMO_CODE, PROMO_CART_LABEL, FREE_SHIPPING_MIN, OPEN_CART_EVENT, isPromoActive, qualifiesForFreeShipping } from "@/lib/promo";
 import { CartAddOns } from "@/components/CartAddOns";
+import { clarityEvent } from "@/lib/clarity";
 
 export function CartDrawer() {
   const [open, setOpen] = useState(false);
@@ -78,13 +79,15 @@ export function CartDrawer() {
   // Checkout opens in the same tab: a background tab looked like the button did nothing.
   const handleCheckout = async () => {
     setCheckingOut(true);
+    clarityEvent("checkout_click");
     try {
       const url = await prepareCheckout();
-      if (!url) return;
+      if (!url) { clarityEvent("checkout_no_url"); return; }
       markCheckoutStarted();
+      clarityEvent("checkout_redirect");
       window.location.assign(url);
     } catch {
-      // prepareCheckout reports its own errors in the drawer
+      clarityEvent("checkout_error");
     } finally {
       setCheckingOut(false);
     }

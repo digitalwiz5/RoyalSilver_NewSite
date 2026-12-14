@@ -37,3 +37,8 @@ export function clarityRevoke() {
   if (!loaded) return;
   window.clarity?.("consent", false);
 }
+
+/** Custom event in Clarity (filterable in Recordings → Custom events). No-op until Clarity is allowed. */
+export function clarityEvent(name: string) {
+  try { if (loaded) window.clarity?.("event", name); } catch { /* measurement must never break the shop */ }
+}

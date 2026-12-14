@@ -9,6 +9,7 @@ import { HOME_ONLY_HANDLES } from "@/lib/handles";
 import { trackCommerce } from "@/lib/meta-pixel";
 import { SAFE_MODE } from "@/lib/safe-mode";
 import { toast } from "sonner";
+import { clarityEvent } from "@/lib/clarity";
 import { OPEN_CART_EVENT } from "@/lib/promo";
 import { IRIS_CODE, readDiscountCost, singleDiscountCode } from "@/lib/cart-discounts";
 
@@ -71,6 +72,7 @@ interface CartStore {
 }
 
 const CART_QUERY = `query cart($id: ID!) { cart(id: $id) { id totalQuantity } }`;
+const CART_CHECKOUT_URL_QUERY = `query cartCheckoutUrl($id: ID!) { cart(id: $id) { id checkoutUrl } }`;
 
 const CART_COST_QUERY = `
   query cartCost($id: ID!) {
@@ -442,13 +444,26 @@ export const useCartStore = create<CartStore>()(
           set({ discountError: "מצב פיתוח: התשלום מנוטרל ולא נוצרת הזמנה." });
           return null;
         }
+        // Never stop a shopper at the cart: Shopify checkout recalculates every price and discount itself.
+        // A saved code that has expired (e.g. HANUKAH10 after the promo) is dropped, and a failed price
+        // refresh (flaky in-app browsers) no longer blocks the way to checkout.
         const code = get().discountCode;
-        if (code) await get().applyDiscountCode(code);
-        await get().refreshCartCost();
-        if (get().merchandiseTotal === null || (code && !get().discountApplicable)) {
-          set({ discountError: "לא ניתן לאמת את סכום ההזמנה וההטבה כרגע. נסו שוב לפני התשלום." });
-          return null;
+        try {
+          if (code) await get().applyDiscountCode(code);
+          await get().refreshCartCost();
+        } catch { /* checkout shows the real total */ }
+        if (code && !get().discountApplicable) {
+          clarityEvent("checkout_code_dropped");
+          set({ discountCode: null, discountApplicable: false, discountAmount: null, discountError: null });
         }
+        if (get().merchandiseTotal === null) clarityEvent("checkout_total_unverified");
+        // Use the checkout link Shopify gives for this cart now, not one saved days ago in the browser.
+        try {
+          const fresh = await storefrontApiRequest(CART_CHECKOUT_URL_QUERY, { id: get().cartId });
+          const latest = fresh?.data?.cart?.checkoutUrl;
+          if (latest) set({ checkoutUrl: latest });
+          else if (fresh?.data && !fresh.data.cart) { clarityEvent("checkout_cart_missing"); get().clearCart(); return null; }
+        } catch { /* fall back to the saved link */ }
         return get().getCheckoutUrl();
       },
 
