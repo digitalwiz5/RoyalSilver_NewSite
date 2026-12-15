@@ -13,8 +13,10 @@ const STORAGE_KEY = "rs-signup-popup";
 const SNOOZE_DAYS = 7;
 const DELAY_MS = 20_000;
 
+// Hebrew context: the site's other requests ask for English content (see SHOPIFY_CONTENT_LANGUAGE), and
+// Shopify would otherwise send a returning customer's account email in English.
 const CUSTOMER_CREATE = `
-  mutation SignUp($input: CustomerCreateInput!) {
+  mutation SignUp($input: CustomerCreateInput!) @inContext(language: HE) {
     customerCreate(input: $input) { customer { id } customerUserErrors { code field message } }
   }
 `;
