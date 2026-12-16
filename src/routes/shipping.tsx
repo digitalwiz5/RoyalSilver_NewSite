@@ -45,6 +45,9 @@ function ShippingPage() {
                 <strong>משלוח עד הבית — 29.90 ₪.</strong>{" "}
                 שליח עד הדלת, לכל הארץ.
               </li>
+              <li>
+                <strong>משלוח חינם בהזמנה מעל 249 ₪</strong> (הסכום נבדק אחרי הנחות).
+              </li>
             </ul>
           </section>
 

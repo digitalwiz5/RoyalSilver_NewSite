@@ -53,7 +53,7 @@ const VARIANT_IMAGES: Record<string, Record<string, { url: string; alt: string }
   },
 };
 import { HOME_ONLY_HANDLES } from "@/lib/handles";
-import { FREE_SHIPPING_MIN, isPromoActive, productShippingText } from "@/lib/promo";
+import { freeShippingMin, productShippingText } from "@/lib/promo";
 import { pageMeta, canonical, breadcrumbLd, absoluteUrl } from "@/lib/seo";
 import { createFileRoute, Link, useRouter, redirect, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -1299,7 +1299,7 @@ function ProductPage() {
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Shield className="h-4 w-4" />
-                <span>תשלום מאובטח</span>
+                <span>תשלום מאובטח באשראי או bit</span>
               </div>
             </div>
 
@@ -1327,10 +1327,10 @@ function ProductPage() {
                     </>
                   ) : (
                     <>
-                      <p>• משלוח עד הבית — 29.90 ₪ בכל סכום קנייה.</p>
+                      <p>• משלוח עד הבית — 29.90 ₪.</p>
                     </>
                   )}
-                  {isPromoActive() && <p>• בחנוכה: משלוח חינם בהזמנה מעל {FREE_SHIPPING_MIN} ₪.</p>}
+                  <p>• משלוח חינם בהזמנה מעל {freeShippingMin()} ₪ (אחרי הנחות).</p>
                   <p>• ניתן להחזיר את המוצר תוך 14 יום מקבלתו, באריזה המקורית וללא שימוש.</p>
                 </AccordionContent>
               </AccordionItem>

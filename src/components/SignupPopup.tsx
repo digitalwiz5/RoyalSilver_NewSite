@@ -2,38 +2,17 @@ import { useEffect, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { storefrontApiRequest } from "@/lib/shopify";
+import { readSignupState, writeSignupState, subscribeEmail, isValidEmail } from "@/lib/subscribe";
 import { useCartStore } from "@/stores/cartStore";
 import { isPromoActive } from "@/lib/promo";
 import { SAFE_MODE } from "@/lib/safe-mode";
 
-/** Shopify discount "הרשמה לניוזלטר - 10% להזמנה ראשונה": 10% off, once per customer. */
-export const WELCOME_CODE = "WELCOME10";
-const STORAGE_KEY = "rs-signup-popup";
+import { WELCOME_CODE } from "@/lib/promo";
+export { WELCOME_CODE };
 const SNOOZE_DAYS = 7;
 const DELAY_MS = 20_000;
-
-// Hebrew context: the site's other requests ask for English content (see SHOPIFY_CONTENT_LANGUAGE), and
-// Shopify would otherwise send a returning customer's account email in English.
-const CUSTOMER_CREATE = `
-  mutation SignUp($input: CustomerCreateInput!) @inContext(language: HE) {
-    customerCreate(input: $input) { customer { id } customerUserErrors { code field message } }
-  }
-`;
-
-function readState(): { done?: boolean; snoozedAt?: number } {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
-}
-function writeState(value: { done?: boolean; snoozedAt?: number }) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); } catch { /* storage may be unavailable */ }
-}
-
-/** A random password is required by the Storefront API; the subscriber never uses it. */
-function randomPassword() {
-  const bytes = new Uint8Array(18);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("") + "Aa1!";
-}
+const readState = readSignupState;
+const writeState = writeSignupState;
 
 export function SignupPopup() {
   const pathname = useLocation({ select: (l) => l.pathname });
@@ -64,20 +43,15 @@ export function SignupPopup() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!consent || !/^\S+@\S+\.\S+$/.test(email)) return;
+    if (!consent || !isValidEmail(email)) return;
     setStatus("sending");
     try {
-      const data = await storefrontApiRequest(CUSTOMER_CREATE, {
-        input: { email: email.trim(), password: randomPassword(), acceptsMarketing: true },
-      });
-      const errors = data?.data?.customerCreate?.customerUserErrors ?? [];
-      // An existing customer gets the code too: TAKEN only means the email is already in the store.
-      if (errors.length && !errors.every((x: { code: string }) => x.code === "TAKEN" || x.code === "CUSTOMER_DISABLED")) {
+      if (!(await subscribeEmail(email))) {
         setStatus("error");
         return;
       }
+      void useCartStore.getState().setBuyerEmail(email);
       await useCartStore.getState().applyDiscountCode(WELCOME_CODE);
-      writeState({ done: true });
       setStatus("done");
     } catch {
       setStatus("error");
