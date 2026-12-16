@@ -8,11 +8,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { ShoppingBag, Minus, Plus, Trash2, Loader2 } from "lucide-react";
+import { ShoppingBag, Minus, Plus, Trash2, Loader2, RefreshCw, Shield } from "lucide-react";
 import { useCartStore, SHIPPING_OPTIONS, NO_SHIPPING_HANDLES, type ShippingMethod } from "@/stores/cartStore";
 import { formatPrice, formatSizeValue } from "@/lib/shopify";
 import { IRIS_CODE, IRIS_MESSAGE } from "@/lib/cart-discounts";
-import { PROMO_CODE, PROMO_CART_LABEL, FREE_SHIPPING_MIN, OPEN_CART_EVENT, isPromoActive, qualifiesForFreeShipping } from "@/lib/promo";
+import { PROMO_CODE, PROMO_CART_LABEL, WELCOME_CODE, OPEN_CART_EVENT, freeShippingMin, isPromoActive, qualifiesForFreeShipping } from "@/lib/promo";
+import { CartEmailCapture } from "@/components/CartEmailCapture";
 import { CartAddOns } from "@/components/CartAddOns";
 import { clarityEvent } from "@/lib/clarity";
 
@@ -52,7 +53,7 @@ export function CartDrawer() {
   const orderTotal = merchandiseTotal ?? totalPrice;
   const freeShipping = qualifiesForFreeShipping(orderTotal);
   const shippingCost = allNoShipping || freeShipping ? 0 : SHIPPING_OPTIONS[effectiveShippingMethod].price;
-  const missingForFreeShipping = !allNoShipping && isPromoActive() && !freeShipping ? FREE_SHIPPING_MIN - orderTotal : 0;
+  const missingForFreeShipping = !allNoShipping && !freeShipping ? freeShippingMin() - orderTotal : 0;
   const symbol = currency === "ILS" ? "₪" : currency;
   const fmt = (n: number) =>
     `${n.toLocaleString("he-IL", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}${symbol}`;
@@ -191,7 +192,13 @@ export function CartDrawer() {
                 <div className="space-y-2">
                   {discountApplicable && discountCode ? (
                     <div className="flex items-center justify-between border border-foreground p-3 text-sm">
-                      <span className="min-w-0 leading-relaxed">{discountCode.toLowerCase() === IRIS_CODE ? IRIS_MESSAGE : `הקוד ${discountCode} הוחל בהצלחה`}</span>
+                      <span className="min-w-0 leading-relaxed">
+                        {discountCode.toLowerCase() === IRIS_CODE
+                          ? IRIS_MESSAGE
+                          : discountCode.toUpperCase() === WELCOME_CODE
+                            ? <><b>✓ 10% הנחה על ההזמנה הראשונה הופעלה</b><br /><span className="text-[11px] text-muted-foreground">ההנחה תקפה להזמנה ראשונה בלבד ותיבדק בקופה</span></>
+                            : `הקוד ${discountCode} הוחל בהצלחה`}
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
@@ -273,6 +280,7 @@ export function CartDrawer() {
                     </span>
                   </div>
                 </div>
+                <CartEmailCapture />
               </div>
             </>
           )}
@@ -305,8 +313,10 @@ export function CartDrawer() {
             >
               {isLoading || isSyncing || isApplyingDiscount || checkingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : "מעבר לתשלום"}
             </Button>
-            {/* Allpay offers bit on its payment page; Shopify's checkout only shows card logos, so say it here. */}
-            <p className="text-center text-[11px] text-muted-foreground">תשלום מאובטח בכרטיס אשראי או ב־bit</p>
+            <div className="flex items-center justify-center gap-4 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1"><RefreshCw className="h-3 w-3" />14 יום להחזרה</span>
+              <span className="flex items-center gap-1"><Shield className="h-3 w-3" />תשלום מאובטח באשראי או bit</span>
+            </div>
           </div>
         )}
       </SheetContent>

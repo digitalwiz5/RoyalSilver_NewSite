@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { HOME_ONLY_HANDLES, PRETTY_TO_REAL_HANDLE } from "@/lib/handles";
-import { promoBannerText, isPromoActive } from "@/lib/promo";
+import { promoBannerText, isPromoActive, STANDING_BANNER } from "@/lib/promo";
 import { ChevronDown, Menu } from "lucide-react";
 import { useState } from "react";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -52,8 +52,8 @@ export function Header() {
         {isPromoActive()
           ? promoBannerText()
           : isHomeOnlyProduct
-            ? "משלוח עד הבית ב־29.90 ₪ • 2–5 ימי עסקים"
-            : "משלוח עד הבית ב־29.90 ₪"}
+            ? `${STANDING_BANNER} • 2–5 ימי עסקים`
+            : STANDING_BANNER}
       </div>
       <div className="container mx-auto px-6 h-16 flex items-center justify-between" dir="rtl">
         <div className="flex items-center gap-2">

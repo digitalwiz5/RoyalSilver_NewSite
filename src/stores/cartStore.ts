@@ -10,7 +10,18 @@ import { trackCommerce } from "@/lib/meta-pixel";
 import { SAFE_MODE } from "@/lib/safe-mode";
 import { toast } from "sonner";
 import { clarityEvent } from "@/lib/clarity";
-import { OPEN_CART_EVENT } from "@/lib/promo";
+import { OPEN_CART_EVENT, WELCOME_CODE, isPromoActive } from "@/lib/promo";
+
+/** The first-order code is applied automatically once per browser, so a shopper who removes it
+ * is never forced back into it. Shopify still decides at checkout whether it is her first order. */
+const WELCOME_AUTO_KEY = "rs-welcome-auto";
+function shouldAutoApplyWelcome(): boolean {
+  if (isPromoActive()) return false;
+  try { return !localStorage.getItem(WELCOME_AUTO_KEY); } catch { return false; }
+}
+function markWelcomeAutoApplied() {
+  try { localStorage.setItem(WELCOME_AUTO_KEY, String(Date.now())); } catch { /* storage may be unavailable */ }
+}
 import { IRIS_CODE, readDiscountCost, singleDiscountCode } from "@/lib/cart-discounts";
 
 
@@ -69,6 +80,8 @@ interface CartStore {
   syncCart: () => Promise<void>;
   getCheckoutUrl: () => string | null;
   markCheckoutStarted: () => void;
+  /** Attaches the shopper's email to the Shopify cart, so checkout opens with it filled in. */
+  setBuyerEmail: (email: string) => Promise<void>;
 }
 
 const CART_QUERY = `query cart($id: ID!) { cart(id: $id) { id totalQuantity } }`;
@@ -95,6 +108,15 @@ const CART_DISCOUNT_CODES_UPDATE_MUTATION = `
     }
   }`;
 
+
+const CART_BUYER_IDENTITY_UPDATE_MUTATION = `
+  mutation cartBuyerIdentityUpdate($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!) {
+    cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+      cart { id }
+      userErrors { field message }
+    }
+  }
+`;
 
 const CART_ATTRIBUTES_UPDATE_MUTATION = `
   mutation cartAttributesUpdate($cartId: ID!, $attributes: [AttributeInput!]!) {
@@ -330,6 +352,17 @@ export const useCartStore = create<CartStore>()(
 
 
 
+      setBuyerEmail: async (email) => {
+        const { cartId } = get();
+        if (!cartId) return;
+        try {
+          await storefrontApiRequest(CART_BUYER_IDENTITY_UPDATE_MUTATION, {
+            cartId,
+            buyerIdentity: { email: email.trim(), countryCode: "IL" },
+          });
+        } catch { /* prefill is a convenience; checkout still asks for the email */ }
+      },
+
       setShippingMethod: async (method) => {
         set({ shippingMethod: method });
         const { cartId } = get();
@@ -379,7 +412,15 @@ export const useCartStore = create<CartStore>()(
           if (get().items.length > 0) {
             const code = get().discountCode;
             if (code) await get().applyDiscountCode(code);
-            else await get().refreshCartCost();
+            else if (added && shouldAutoApplyWelcome()) {
+              markWelcomeAutoApplied();
+              await get().applyDiscountCode(WELCOME_CODE);
+              // A silent offer: if Shopify refuses it, show the normal cart without an error.
+              if (!get().discountApplicable) {
+                set({ discountError: null });
+                await get().refreshCartCost();
+              }
+            } else await get().refreshCartCost();
           }
           set({ isLoading: false });
           // Open the cart so the shopper sees the item and the checkout button right away.
