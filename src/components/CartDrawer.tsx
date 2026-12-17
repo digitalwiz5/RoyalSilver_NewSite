@@ -12,7 +12,7 @@ import { ShoppingBag, Minus, Plus, Trash2, Loader2, RefreshCw, Shield } from "lu
 import { useCartStore, SHIPPING_OPTIONS, NO_SHIPPING_HANDLES, type ShippingMethod } from "@/stores/cartStore";
 import { formatPrice, formatSizeValue } from "@/lib/shopify";
 import { IRIS_CODE, IRIS_MESSAGE } from "@/lib/cart-discounts";
-import { PROMO_CODE, PROMO_CART_LABEL, WELCOME_CODE, OPEN_CART_EVENT, freeShippingMin, isPromoActive, qualifiesForFreeShipping } from "@/lib/promo";
+import { PROMO_CODE, PROMO_CART_LABEL, WELCOME_CODE, OPEN_CART_EVENT, freeShippingNetMin, isPromoActive, qualifiesForFreeShipping } from "@/lib/promo";
 import { CartEmailCapture } from "@/components/CartEmailCapture";
 import { CartAddOns } from "@/components/CartAddOns";
 import { clarityEvent } from "@/lib/clarity";
@@ -53,7 +53,7 @@ export function CartDrawer() {
   const orderTotal = merchandiseTotal ?? totalPrice;
   const freeShipping = qualifiesForFreeShipping(orderTotal);
   const shippingCost = allNoShipping || freeShipping ? 0 : SHIPPING_OPTIONS[effectiveShippingMethod].price;
-  const missingForFreeShipping = !allNoShipping && !freeShipping ? freeShippingMin() - orderTotal : 0;
+  const missingForFreeShipping = !allNoShipping && !freeShipping ? freeShippingNetMin() - orderTotal : 0;
   const symbol = currency === "ILS" ? "₪" : currency;
   const fmt = (n: number) =>
     `${n.toLocaleString("he-IL", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}${symbol}`;

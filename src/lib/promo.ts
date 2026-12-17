@@ -4,9 +4,12 @@ export const PROMO_CODE = "HANUKAH10";
 export const PROMO_ENDS_AT = Date.parse("2026-12-13T21:59:59Z");
 /** Hanukkah free-shipping threshold (ended with the promo). */
 const PROMO_FREE_SHIPPING_MIN = 199;
-/** Standing free home delivery from this order amount (after discounts).
- * Must match the Shopify automatic discount "משלוח חינם מעל 249₪". */
+/** Advertised standing free-delivery threshold, before the first-order discount. */
 export const FREE_SHIPPING_MIN = 249;
+/** The threshold actually checked, after discounts: 249 minus WELCOME10's 10% is 224.10.
+ * Without this gap a 249 order cost more with the code (254) than without it (249).
+ * Must match the minimum of the Shopify automatic discount "משלוח חינם מעל 249₪". */
+export const FREE_SHIPPING_NET_MIN = 224;
 /** Shopify discount "הרשמה לניוזלטר - 10% להזמנה ראשונה": 10% off, once per customer.
  * The cart applies it automatically; Shopify enforces "first order only" at checkout. */
 export const WELCOME_CODE = "WELCOME10";
@@ -14,6 +17,11 @@ export const STANDING_BANNER = `משלוח חינם מעל ${FREE_SHIPPING_MIN} 
 
 export function freeShippingMin(now: number = Date.now()): number {
   return isPromoActive(now) ? PROMO_FREE_SHIPPING_MIN : FREE_SHIPPING_MIN;
+}
+
+/** Threshold to compare with an order total after discounts. */
+export function freeShippingNetMin(now: number = Date.now()): number {
+  return isPromoActive(now) ? PROMO_FREE_SHIPPING_MIN : FREE_SHIPPING_NET_MIN;
 }
 export const PROMO_BANNER = `חנוכה: 10% הנחה עם הקוד ${PROMO_CODE} + משלוח חינם מעל ${PROMO_FREE_SHIPPING_MIN} ₪`;
 
@@ -48,5 +56,5 @@ export function isPromoActive(now: number = Date.now()): boolean {
 
 /** True when this order total (after discounts) ships free. */
 export function qualifiesForFreeShipping(orderTotal: number, now: number = Date.now()): boolean {
-  return orderTotal >= freeShippingMin(now);
+  return orderTotal >= freeShippingNetMin(now);
 }
