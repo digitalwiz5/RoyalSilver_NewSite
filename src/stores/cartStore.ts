@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { clarityEvent } from "@/lib/clarity";
 import { OPEN_CART_EVENT } from "@/lib/promo";
 import { IRIS_CODE, readDiscountCost, singleDiscountCode } from "@/lib/cart-discounts";
+import { readBuyerEmail } from "@/lib/buyer-identity";
 
 
 export interface CartItem {
@@ -187,8 +188,13 @@ function isCartNotFoundError(userErrors: Array<{ field: string[] | null; message
 }
 
 async function createShopifyCart(item: CartItem) {
+  // A visitor who signed up in the popup gets her email on every new cart (see buyer-identity.ts).
+  const email = readBuyerEmail();
   const data = await storefrontApiRequest(CART_CREATE_MUTATION, {
-    input: { lines: [{ quantity: item.quantity, merchandiseId: item.variantId }] },
+    input: {
+      lines: [{ quantity: item.quantity, merchandiseId: item.variantId }],
+      ...(email ? { buyerIdentity: { email } } : {}),
+    },
   });
   if (data?.data?.cartCreate?.userErrors?.length > 0) return null;
   const cart = data?.data?.cartCreate?.cart;

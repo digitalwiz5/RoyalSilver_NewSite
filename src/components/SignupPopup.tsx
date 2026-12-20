@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Button } from "@/components/ui/button";
 import { storefrontApiRequest } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
+import { attachBuyerEmail, saveBuyerEmail } from "@/lib/buyer-identity";
 import { isPromoActive } from "@/lib/promo";
 import { SAFE_MODE } from "@/lib/safe-mode";
 
@@ -76,6 +77,10 @@ export function SignupPopup() {
         setStatus("error");
         return;
       }
+      // Link the email to her cart so checkout is prefilled and an abandoned checkout can be followed up.
+      saveBuyerEmail(email);
+      const { cartId } = useCartStore.getState();
+      if (cartId) await attachBuyerEmail(cartId, email);
       await useCartStore.getState().applyDiscountCode(WELCOME_CODE);
       writeState({ done: true });
       setStatus("done");
