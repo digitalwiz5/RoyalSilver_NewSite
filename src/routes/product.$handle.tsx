@@ -1353,7 +1353,7 @@ function ProductPage() {
                       <p>• משלוח עד הבית — 29.90 ₪ בכל סכום קנייה.</p>
                     </>
                   )}
-                  {isPromoActive() && <p>• בחנוכה: משלוח חינם בהזמנה מעל {FREE_SHIPPING_MIN} ₪.</p>}
+                  {isPromoActive() && FREE_SHIPPING_MIN > 0 && <p>• במבצע: משלוח חינם בהזמנה מעל {FREE_SHIPPING_MIN} ₪.</p>}
                   <p>• ניתן להחזיר את המוצר תוך 14 יום מקבלתו, באריזה המקורית וללא שימוש.</p>
                 </AccordionContent>
               </AccordionItem>

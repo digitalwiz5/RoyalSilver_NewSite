@@ -68,6 +68,15 @@ export function CartDrawer() {
     if (open) syncCart();
   }, [open, syncCart]);
 
+  // During the promo the sale code is applied for her when the cart opens (once per opening), unless
+  // she already has a code: Shopify keeps one code per cart and WELCOME10 gives the same 10%.
+  useEffect(() => {
+    if (open && items.length && isPromoActive() && !discountCode && !isApplyingDiscount) {
+      void applyDiscountCode(PROMO_CODE);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when the cart opens, not on every change
+  }, [open]);
+
   useEffect(() => {
     if (items.length) refreshCartCost();
   }, [items, discountApplicable, refreshCartCost]);
@@ -85,6 +94,9 @@ export function CartDrawer() {
       if (!url) { clarityEvent("checkout_no_url"); return; }
       markCheckoutStarted();
       clarityEvent("checkout_redirect");
+      // Give Clarity a moment to upload the checkout events: leaving the page at once dropped them
+      // (no checkout_* events were recorded even on days with a completed order).
+      await new Promise((resolve) => window.setTimeout(resolve, 300));
       window.location.assign(url);
     } catch {
       clarityEvent("checkout_error");
