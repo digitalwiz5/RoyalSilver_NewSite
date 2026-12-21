@@ -86,6 +86,8 @@ export function CartDrawer() {
       if (!url) { clarityEvent("checkout_no_url"); return; }
       markCheckoutStarted();
       clarityEvent("checkout_redirect");
+      // Give Clarity a moment to upload the checkout events: leaving the page at once dropped them.
+      await new Promise((resolve) => window.setTimeout(resolve, 300));
       window.location.assign(url);
     } catch {
       clarityEvent("checkout_error");

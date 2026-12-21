@@ -20,6 +20,7 @@ export function SignupPopup() {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [consentMissing, setConsentMissing] = useState(false);
 
   useEffect(() => {
     if (SAFE_MODE || isPromoActive()) return; // the Hanukkah code is better; start after the promo ends
@@ -43,7 +44,12 @@ export function SignupPopup() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!consent || !isValidEmail(email)) return;
+    // The button stays enabled: a locked button gave no feedback and visitors tapped it again and again.
+    if (!consent) {
+      setConsentMissing(true);
+      return;
+    }
+    if (!isValidEmail(email)) return;
     setStatus("sending");
     try {
       if (!(await subscribeEmail(email))) {
@@ -87,15 +93,30 @@ export function SignupPopup() {
               onChange={(e) => setEmail(e.target.value)}
               className="w-full border border-border px-3 py-2 text-sm bg-background text-right"
             />
-            <label className="flex items-start gap-2 text-xs text-right text-muted-foreground">
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" required />
+            <label
+              className={`flex items-start gap-3 py-1 text-xs text-right cursor-pointer ${consentMissing ? "text-destructive" : "text-muted-foreground"}`}
+            >
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => {
+                  setConsent(e.target.checked);
+                  if (e.target.checked) setConsentMissing(false);
+                }}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-foreground"
+              />
               <span>
                 אני מסכימה לקבל מ-Royal Silver דיוור שיווקי במייל. אפשר להסיר בכל עת.{" "}
                 <a href="/privacy" className="underline">מדיניות פרטיות</a>
               </span>
             </label>
+            {consentMissing && (
+              <p className="text-xs text-destructive" role="alert">
+                כדי לקבל את הקוד צריך לסמן את ההסכמה לקבלת דיוור.
+              </p>
+            )}
             {status === "error" && <p className="text-xs text-destructive">משהו השתבש. אפשר לנסות שוב.</p>}
-            <Button type="submit" variant="hero" className="w-full" disabled={status === "sending" || !consent}>
+            <Button type="submit" variant="hero" className="w-full" disabled={status === "sending"}>
               {status === "sending" ? "שולחים…" : "לקבלת הקוד"}
             </Button>
             <button type="button" onClick={() => close(false)} className="text-xs text-muted-foreground underline">

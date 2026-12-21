@@ -208,9 +208,34 @@ function isCartNotFoundError(userErrors: Array<{ field: string[] | null; message
   );
 }
 
+/**
+ * Email the visitor gave herself (signup popup or cart email box), kept in this browser so a cart
+ * created later also carries it: checkout opens prefilled and an abandoned checkout has an owner.
+ */
+const BUYER_EMAIL_KEY = "rs-buyer-email";
+
+function readBuyerEmail(): string | null {
+  try {
+    const value = localStorage.getItem(BUYER_EMAIL_KEY);
+    return value && /^\S+@\S+\.\S+$/.test(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveBuyerEmail(email: string) {
+  try {
+    localStorage.setItem(BUYER_EMAIL_KEY, email.trim());
+  } catch { /* storage may be unavailable */ }
+}
+
 async function createShopifyCart(item: CartItem) {
+  const email = readBuyerEmail();
   const data = await storefrontApiRequest(CART_CREATE_MUTATION, {
-    input: { lines: [{ quantity: item.quantity, merchandiseId: item.variantId }] },
+    input: {
+      lines: [{ quantity: item.quantity, merchandiseId: item.variantId }],
+      ...(email ? { buyerIdentity: { email, countryCode: "IL" } } : {}),
+    },
   });
   if (data?.data?.cartCreate?.userErrors?.length > 0) return null;
   const cart = data?.data?.cartCreate?.cart;
@@ -353,6 +378,7 @@ export const useCartStore = create<CartStore>()(
 
 
       setBuyerEmail: async (email) => {
+        saveBuyerEmail(email);
         const { cartId } = get();
         if (!cartId) return;
         try {
