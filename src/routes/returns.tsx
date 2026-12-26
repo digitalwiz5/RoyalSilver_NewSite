@@ -56,6 +56,15 @@ function ReturnsPage() {
           </section>
 
           <section>
+            <h2 className="font-serif text-2xl italic mb-3">מי משלם על המשלוח?</h2>
+            <ul className="list-disc pr-6 space-y-2">
+              <li><strong>החזרת הזמנה:</strong> עלות משלוח ההחזרה אלינו היא על חשבון הלקוח/ה.</li>
+              <li><strong>טיפול במסגרת האחריות (30 יום מקבלת המוצר):</strong> עלות המשלוח היא על חשבון הלקוח/ה.</li>
+            </ul>
+            <p className="mt-3">האמור כפוף להוראות חוק הגנת הצרכן, ואינו גורע מזכויות המוקנות לפי דין.</p>
+          </section>
+
+          <section>
             <h2 className="font-serif text-2xl italic mb-3">החלפות</h2>
             <p>
               רוצה להחליף דגם או צבע? נשמח לעזור. פני אלינו ונמצא יחד את התכשיט
