@@ -32,15 +32,29 @@ export const Route = createFileRoute("/api/meta-events")({
         );
         if (!event) return done(400);
         const testCode = env("META_TEST_EVENT_CODE");
+        // Test mode only: answer with Meta's verdict so the rollout can be verified from a browser.
+        // Never includes the token; the event goes to Events Manager → Test events, not to live counts.
+        const verdict = (body: Record<string, unknown>) =>
+          new Response(JSON.stringify({ test: true, event: event.event_name, event_id: event.event_id, ...body }), {
+            status: 200,
+            headers: { "content-type": "application/json", "cache-control": "no-store" },
+          });
         try {
           const res = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ data: [event], ...(testCode ? { test_event_code: testCode } : {}) }),
           });
-          if (!res.ok) console.warn("meta-capi", res.status, (await res.text()).slice(0, 300));
+          const text = (await res.text()).slice(0, 500);
+          if (!res.ok) console.warn("meta-capi", res.status, text.slice(0, 300));
+          if (testCode) {
+            let parsed: { events_received?: number; fbtrace_id?: string; error?: { message?: string; code?: number } } = {};
+            try { parsed = JSON.parse(text); } catch { /* keep empty */ }
+            return verdict({ status: res.status, events_received: parsed.events_received ?? 0, error: parsed.error ? `${parsed.error.code ?? ""} ${parsed.error.message ?? ""}`.trim() : null });
+          }
         } catch (error) {
           console.warn("meta-capi failed", String(error).slice(0, 200));
+          if (testCode) return verdict({ status: 0, events_received: 0, error: "network" });
         }
         return done();
       },
