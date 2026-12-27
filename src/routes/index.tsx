@@ -108,6 +108,8 @@ function Home() {
           ref={videoRef}
           key={heroVideo.filename}
           src={heroVideo.url}
+          // First frame of the same video, shown at once while the 2.4 MB video loads.
+          poster="/media/hero-poster.jpg"
           autoPlay
           muted
           loop

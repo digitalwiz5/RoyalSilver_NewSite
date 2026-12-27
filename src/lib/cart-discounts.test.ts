@@ -28,3 +28,32 @@ describe("Iris coupon cart rules", () => {
     assert.deepEqual(readDiscountCost(lineCart), { discountAmount: 24.9, merchandiseSubtotal: 249, merchandiseTotal: 224.1 });
   });
 });
+describe("cart totals match Shopify checkout", () => {
+  // Shapes as returned by the Storefront API (verified 27.12.2026 on a real cart).
+  const line = (amount: number) => ({ node: { cost: { subtotalAmount: { amount: String(amount) }, totalAmount: { amount: String(amount) } }, discountAllocations: [] } });
+  const code = (amount: number) => ({ discountedAmount: { amount: String(amount) }, targetType: "LINE_ITEM" });
+  const freeShip = { discountedAmount: { amount: "29.9" }, targetType: "SHIPPING_LINE" };
+  const make = (prices: number[], allocations: Array<{ discountedAmount: { amount: string }; targetType: string }>): DiscountCart => ({
+    discountCodes: [], cost: { subtotalAmount: { amount: String(prices.reduce((a, b) => a + b, 0)) } }, discountAllocations: allocations, lines: { edges: prices.map(line) },
+  });
+
+  it("338 with WELCOME10 and a delivery address: 304.20, the free-shipping allocation is not an item discount", () => {
+    const r = readDiscountCost(make([189, 149], [code(18.9), code(14.9), freeShip]));
+    assert.deepEqual(r, { discountAmount: 33.8, merchandiseSubtotal: 338, merchandiseTotal: 304.2 });
+  });
+  it("below the threshold without a code: 149", () => {
+    assert.equal(readDiscountCost(make([149], [])).merchandiseTotal, 149);
+  });
+  it("below the threshold with a code: 134.10", () => {
+    assert.equal(readDiscountCost(make([149], [code(14.9)])).merchandiseTotal, 134.1);
+  });
+  it("above the threshold without a code, address known: 338", () => {
+    assert.equal(readDiscountCost(make([189, 149], [freeShip])).merchandiseTotal, 338);
+  });
+  it("exactly 249 with a code and free shipping: 224.10", () => {
+    assert.equal(readDiscountCost(make([249], [code(24.9), freeShip])).merchandiseTotal, 224.1);
+  });
+  it("exactly 249 without a code: 249", () => {
+    assert.equal(readDiscountCost(make([249], [freeShip])).merchandiseTotal, 249);
+  });
+});

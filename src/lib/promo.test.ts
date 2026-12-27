@@ -36,10 +36,11 @@ describe("cart free-shipping status", () => {
     const s = status(149, 134.1);
     assert.equal(s.free, false);
     assert.equal(s.shipping, 29.9);
-    assert.equal(s.missing, 99.89);
-    // Adding exactly that much (also discounted 10%) reaches the threshold; one agora less does not.
+    assert.equal(s.missing, 100);
+    // Adding that much (also discounted 10%) reaches the threshold; the exact gap is 99.89.
     assert.equal(ships(149 + s.missing, (149 + s.missing) * 0.9), true);
-    assert.equal(ships(149 + s.missing - 0.01, (149 + s.missing - 0.01) * 0.9), false);
+    assert.equal(ships(149 + 99.89, (149 + 99.89) * 0.9), true);
+    assert.equal(ships(149 + 99.88, (149 + 99.88) * 0.9), false);
   });
 
   it("149 ILS without a discount", () => {
@@ -62,7 +63,7 @@ describe("cart free-shipping status", () => {
   it("just below 249 with 10% shows a small gap, never zero or negative", () => {
     const s = status(248, 223.2);
     assert.equal(s.free, false);
-    assert.ok(s.missing > 0 && s.missing < 1, String(s.missing));
+    assert.equal(s.missing, 1);
     assert.ok(s.progress > 0.99 && s.progress < 1);
   });
 });

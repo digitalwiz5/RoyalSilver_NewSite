@@ -242,6 +242,9 @@ export const Route = createFileRoute("/product/$handle")({
         available: variants.some((v) => v.node.availableForSale),
         seoTitle: ((p as { seo?: { title?: string | null } | null }).seo?.title ?? "").trim() || null,
         seoDescription: ((p as { seo?: { description?: string | null } | null }).seo?.description ?? "").trim() || null,
+        // The whole product, so the page renders with its content (server HTML included) instead of
+        // a blank spinner while the browser fetches the same product a second time.
+        product: p,
       };
     } catch {
       return null;
@@ -475,6 +478,12 @@ function RichDescription({ text }: { text: string }) {
 
 /** Luxury-styled renderer for authored Shopify HTML descriptions. */
 function LuxuryHtml({ html }: { html: string }) {
+  // DOMPurify needs a browser DOM, so the sanitized description is filled in right after the page loads;
+  // the rest of the product page (title, price, photos, add button) comes ready in the server HTML.
+  const [clean, setClean] = useState("");
+  useEffect(() => {
+    setClean(DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ["style", "form", "input", "button"], FORBID_ATTR: ["style"] }));
+  }, [html]);
   return (
     <div
       className="
@@ -496,9 +505,7 @@ function LuxuryHtml({ html }: { html: string }) {
         [&_td:first-child]:text-muted-foreground [&_td:first-child]:tracking-wide
         [&_strong]:font-normal [&_strong]:text-foreground
       "
-      dangerouslySetInnerHTML={{
-        __html: DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ["style", "form", "input", "button"], FORBID_ATTR: ["style"] }),
-      }}
+      dangerouslySetInnerHTML={{ __html: clean }}
     />
   );
 }
@@ -525,7 +532,10 @@ function ProductPage() {
     // (so a phone always shows an add button without scrolling) and after scrolling past it.
     const update = () => {
       const rect = ctaEl.getBoundingClientRect();
-      setStickyOn(rect.bottom < 0 || rect.top > window.innerHeight - 8); // setState bails out when unchanged
+      // The sticky header covers the top of the screen: a button scrolled under it is not visible either.
+      const covered = Math.max(0, document.querySelector("header")?.getBoundingClientRect().bottom ?? 0);
+      const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, covered);
+      setStickyOn(visible < rect.height * 0.6); // setState bails out when unchanged
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -533,12 +543,17 @@ function ProductPage() {
     return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
   }, [ctaEl]);
 
+  const loaded = Route.useLoaderData();
   const { data, isLoading: loadingProduct } = useQuery({
     queryKey: ["product", handle],
     queryFn: async () => {
       if (handle === SHAY_HANDLE) return fetchShayProduct();
       return fetchCatalogProduct(realHandle(handle));
     },
+    // Live prices and stock still refresh in the background after a minute.
+    initialData: loaded?.product ?? undefined,
+    initialDataUpdatedAt: loaded?.product ? Date.now() : undefined,
+    staleTime: 60_000,
   });
 
   const visibleVariantEdges = useMemo(() => {
@@ -654,8 +669,9 @@ function ProductPage() {
   const colorOptionName = options.find((o) => isColorOption(o.name) && o.values.length > 1)?.name;
   const selectedColor = colorOptionName ? currentSelected[colorOptionName] : undefined;
   const allImages = data.images.edges as { node: { url: string; altText: string | null } }[];
-  // The gallery follows the Shopify media order; selecting a colour leads with that variant's image.
-  const baseColorImages = Object.keys(selected).length > 0
+  // The gallery follows the Shopify media order; the selected colour leads with that variant's own image.
+  // That includes the colour pre-selected on arrival, so the photo, the chosen colour and the cart always agree.
+  const baseColorImages = Object.keys(selected).length > 0 || (colorOptionName && defaults[colorOptionName])
     ? variantGalleryImages(data, matchedVariant || partialVariant)
     : allImages;
   const explicitImages = selectedColor ? VARIANT_IMAGES[realHandle(handle)]?.[selectedColor] : undefined;
@@ -987,7 +1003,8 @@ function ProductPage() {
       price: purchaseVariant.price,
       quantity: 1,
       selectedOptions: purchaseVariant.selectedOptions || [],
-      imageUrl: images[0]?.node.url,
+      // The variant's own image when Shopify links one, so the cart shows the colour that was bought.
+      imageUrl: (!isShay && !explicitImages?.length && purchaseVariant.image?.url) || images[0]?.node.url,
     });
     clarityEvent(ok ? "add_success" : "add_fail");
   };
@@ -1066,7 +1083,11 @@ function ProductPage() {
             >
               {images[activeImg] && (
                 <img
-                  src={images[activeImg].node.url}
+                  src={shopifySized(images[activeImg].node.url, 900)}
+                  srcSet={shopifySrcSet(images[activeImg].node.url)}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  fetchPriority={activeImg === 0 ? "high" : "auto"}
+                  decoding="async"
                   alt={images[activeImg].node.altText || data.title}
                   className={`w-full h-full ${
                     isShay || isLia || isChenHeart || isEitan || isLior || isOri || isEfrat || isMaayan || isMatar || isOmer || isGuy || isNoySet || imageFit[activeImg] === "contain" ||
@@ -1125,7 +1146,8 @@ function ProductPage() {
                     }`}
                   >
                     <img
-                      src={img.node.url}
+                      src={shopifySized(img.node.url, 200)}
+                      loading="lazy"
                       alt=""
                       className={`w-full h-full ${
                         isShay || isLia || isChenHeart || isEitan || isLior || isOri || isEfrat || isMaayan || isMatar || isOmer || isGuy || isNoySet || /מדריך|טבלת|מידות|infographic|קולאז|collage|grid|6 תמונות|שישה/i.test(img.node.altText || "")
@@ -1209,7 +1231,7 @@ function ProductPage() {
 
               return (
                 <div key={opt.name} id={isSize ? "size-selector" : undefined} className="mb-6 scroll-mt-24">
-                  <div className="flex items-baseline justify-between mb-3">
+                  <div className="flex items-baseline gap-2 mb-3">
                     <p className="text-xs tracking-widest uppercase">
                       {isColor ? "בחרי צבע" : isSize ? sizeLabel : opt.name}
                       {isSize && !sel && (
@@ -1219,7 +1241,7 @@ function ProductPage() {
                       )}
                     </p>
                     <span className={`text-sm ${isEitan && isColor ? "font-medium text-foreground" : "text-muted-foreground"}`} dir="rtl">
-                      {sel ? (isSize ? formatSizeValue(sel) : isEitan && isColor ? `נבחר להזמנה: ${EITAN_COLOR_LABELS[sel] ?? sel}` : sel) : ""}
+                      {sel ? "· " : ""}{sel ? (isSize ? formatSizeValue(sel) : isEitan && isColor ? `נבחר להזמנה: ${EITAN_COLOR_LABELS[sel] ?? sel}` : sel) : ""}
                     </span>
                   </div>
 
@@ -1569,4 +1591,14 @@ function LiftFloatingButtons() {
     return () => document.body.classList.remove("rs-sticky-cta");
   }, []);
   return null;
+}
+
+/** Shopify CDN images at a display width instead of the full upload (often several MB). Other URLs unchanged. */
+function shopifySized(url: string, width: number) {
+  if (!/cdn\.shopify\.com/.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
+}
+function shopifySrcSet(url: string) {
+  if (!/cdn\.shopify\.com/.test(url)) return undefined;
+  return [600, 900, 1400].map((w) => `${shopifySized(url, w)} ${w}w`).join(", ");
 }

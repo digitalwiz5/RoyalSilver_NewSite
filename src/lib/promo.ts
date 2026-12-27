@@ -64,7 +64,7 @@ export const SHIPPING_PRICE = 29.9;
 
 export interface FreeShippingStatus {
   free: boolean;
-  /** Item value (at shelf price) still to add; the order discount applies to it too. */
+  /** Item value (at shelf price, whole shekels, rounded up) still to add; the order discount applies to it too. */
   missing: number;
   /** 0–1, for the progress bar. */
   progress: number;
@@ -74,13 +74,14 @@ export interface FreeShippingStatus {
 /**
  * Cart free-shipping state from Shopify's own cart amounts.
  * subtotal: items before order discounts; total: after them (what Shopify's rule checks).
- * "Missing" is in shelf prices: with 10% off a 149 ILS item needs ~99.89 ILS more, not 89.90,
+ * "Missing" is in shelf prices: with 10% off a 149 ILS item needs 99.89 ILS more (shown as 100), not 89.90,
  * because the added item is discounted too. That keeps the message, the 249 banner and checkout in step.
  */
 export function freeShippingStatus(subtotal: number, total: number, now: number = Date.now()): FreeShippingStatus {
   const min = freeShippingNetMin(now);
   if (qualifiesForFreeShipping(total, now)) return { free: true, missing: 0, progress: 1, shipping: 0 };
   const ratio = subtotal > 0 && total > 0 ? Math.min(1, total / subtotal) : 1;
-  const missing = Math.max(0.01, Math.ceil((min / ratio - subtotal) * 100 - 1e-6) / 100);
+  // Rounded up to a whole shekel: "100 more" for 149 with 10% (exactly 99.89 is enough), never an amount that falls short.
+  const missing = Math.max(1, Math.ceil(min / ratio - subtotal - 1e-6));
   return { free: false, missing, progress: Math.max(0, Math.min(1, total / min)), shipping: SHIPPING_PRICE };
 }

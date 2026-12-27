@@ -94,9 +94,9 @@ const CART_COST_QUERY = `
       id
       discountCodes { code applicable }
       cost { subtotalAmount { amount currencyCode } }
-      discountAllocations { discountedAmount { amount currencyCode } }
+      discountAllocations { discountedAmount { amount currencyCode } targetType }
       lines(first: 100) {
-        edges { node { cost { subtotalAmount { amount } totalAmount { amount } } discountAllocations { discountedAmount { amount currencyCode } } } }
+        edges { node { cost { subtotalAmount { amount } totalAmount { amount } } discountAllocations { discountedAmount { amount currencyCode } targetType } } }
       }
     }
   }`;
@@ -108,9 +108,9 @@ const CART_DISCOUNT_CODES_UPDATE_MUTATION = `
         id
         discountCodes { code applicable }
         cost { subtotalAmount { amount currencyCode } }
-        discountAllocations { discountedAmount { amount currencyCode } }
+        discountAllocations { discountedAmount { amount currencyCode } targetType }
         lines(first: 100) {
-          edges { node { cost { subtotalAmount { amount } totalAmount { amount } } discountAllocations { discountedAmount { amount currencyCode } } } }
+          edges { node { cost { subtotalAmount { amount } totalAmount { amount } } discountAllocations { discountedAmount { amount currencyCode } targetType } } }
         }
       }
       userErrors { field message }
