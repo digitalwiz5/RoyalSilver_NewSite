@@ -36,7 +36,7 @@ export function AdvertisingConsent() {
     else setError(true);
   };
   return <>
-    {!open && <Button variant="outline" size="sm" className="fixed bottom-3 left-20 z-40 text-xs" onClick={() => setOpen(true)}>הגדרות עוגיות</Button>}
+    {!open && <Button variant="outline" size="sm" className="rs-float fixed bottom-3 left-20 z-40 text-xs" onClick={() => setOpen(true)}>הגדרות עוגיות</Button>}
     {open && <section aria-label="הסכמה לעוגיות פרסום" className="fixed bottom-0 inset-x-0 z-50 border-t border-border bg-background px-4 py-3 md:px-5 md:py-5 max-h-[60vh] overflow-y-auto" dir="rtl">
       <div className="mx-auto max-w-4xl">
         <h2 className="font-serif text-lg md:text-2xl mb-1 md:mb-2">הפרטיות שלך</h2>

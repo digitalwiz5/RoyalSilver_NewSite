@@ -60,3 +60,19 @@ export function cartAddOns(products: ShopifyProduct[], cart: Array<{ productId: 
     })
     .slice(0, limit);
 }
+
+/**
+ * Order add-on candidates for a cart that is short of free shipping: first the pieces that close the
+ * gap on their own (cheapest first), then the rest in their original order. Prices are live Shopify prices.
+ */
+export function rankAddOnsForGap(candidates: ShopifyProduct[], missing: number): ShopifyProduct[] {
+  if (!(missing > 0)) return candidates;
+  const closing = candidates.filter((p) => productMinPrice(p) >= missing).sort((a, b) => productMinPrice(a) - productMinPrice(b));
+  return [...closing, ...candidates.filter((p) => !closing.includes(p))];
+}
+
+/** The single purchasable variant of a product that needs no choice (no size or colour), else null. */
+export function oneClickVariant(product: ShopifyProduct) {
+  const variants = product.node.variants.edges;
+  return variants.length === 1 && variants[0].node.availableForSale ? variants[0].node : null;
+}

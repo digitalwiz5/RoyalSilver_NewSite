@@ -15,6 +15,7 @@ import { RelatedProducts } from "@/components/RelatedProducts";
 import { ProductReviews } from "@/components/ProductReviews";
 import { exactVariant, variantGalleryImages, variantShownByPrimaryImage } from "@/lib/product-presentation";
 import { setProductView } from "@/lib/meta-pixel";
+import { clarityEvent } from "@/lib/clarity";
 import { LIOR_HANDLE, liorGalleryImages } from "@/lib/lior";
 import { EITAN_HANDLE, eitanImages, eitanImageIndexForColor } from "@/lib/eitan";
 
@@ -62,7 +63,7 @@ import { useState, useMemo, useRef, useEffect, type ReactNode } from "react";
 import { PriceDisplay } from "@/components/PriceDisplay";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Loader2, ChevronLeft, ChevronRight, Truck, RefreshCw, Shield, Sparkles, Gem, Gift, Droplets, Shell, CreditCard } from "lucide-react";
+import { Loader2, ChevronLeft, ChevronRight, Truck, RefreshCw, Shield, Sparkles, Gem, Gift, Droplets, Shell } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -82,7 +83,6 @@ import { SUBTITLES } from "@/lib/subtitles";
 import { useCartStore } from "@/stores/cartStore";
 import { useCartSync } from "@/hooks/useCartSync";
 import { Toaster } from "@/components/ui/sonner";
-import { toast } from "sonner";
 import { metafieldList, parseFaq, productSubtitle } from "@/lib/product-content";
 import { EFRAT_HANDLE, LOTUS_HANDLE, ORI_HANDLE, isVisibleVariant } from "@/lib/visible-variants";
 
@@ -518,9 +518,15 @@ function ProductPage() {
   // Callback-style ref in state: the product block mounts after async data loads, so observe once it exists.
   const [ctaEl, setCtaEl] = useState<HTMLDivElement | null>(null);
   const [stickyOn, setStickyOn] = useState(false);
+  const [sizeError, setSizeError] = useState(false);
   useEffect(() => {
     if (!ctaEl) return;
-    const update = () => setStickyOn(ctaEl.getBoundingClientRect().bottom < 0); // setState bails out when unchanged
+    // The bottom bar shows whenever the main button is off screen: below the fold on arrival
+    // (so a phone always shows an add button without scrolling) and after scrolling past it.
+    const update = () => {
+      const rect = ctaEl.getBoundingClientRect();
+      setStickyOn(rect.bottom < 0 || rect.top > window.innerHeight - 8); // setState bails out when unchanged
+    };
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -574,6 +580,7 @@ function ProductPage() {
 
 
   const currentSelected = { ...defaults, ...selected };
+  useEffect(() => setSizeError(false), [selected]);
 
   // Find matching variant based on selection
   const matchedVariant: Variant | undefined = useMemo(() => {
@@ -586,6 +593,7 @@ function ProductPage() {
     // First storefront-visible variant, so the reported content_id always exists in the Meta catalog feed.
     const item = visibleVariantEdges[0]?.node;
     if (!item) return;
+    clarityEvent("product_view");
     return setProductView([{ variantId: item.id, price: item.price, quantity: 1 }]);
   }, [data, visibleVariantEdges]);
 
@@ -864,7 +872,7 @@ function ProductPage() {
   const shopifyFaq = parseFaq((data as { faq?: { value?: string } | null }).faq?.value);
   const shippingFaq = isHomeOnly && !isLia
     ? { q: "תוך כמה זמן המשלוח מגיע?", a: "פריט זה נשלח עד הבית בלבד ב־29.90 ₪, תוך 2–5 ימי עסקים." }
-    : { q: "כמה עולה המשלוח?", a: "משלוח עד הבית — 29.90 ₪ בכל סכום קנייה." };
+    : { q: "כמה עולה המשלוח?", a: `משלוח עד הבית — 29.90 ₪, וחינם בהזמנה מעל ${freeShippingMin()} ₪ (לפני הנחת 10% להזמנה ראשונה).` };
   const warrantyFaq = { q: "האם יש אחריות על המוצר?", a: "אנחנו עומדים מאחורי איכות התכשיטים שלנו. אם קיבלת מוצר פגום או שגוי — נחליף או נזכה בהתאם למדיניות האתר." };
   const faq: { q: string; a: string }[] = shopifyFaq.length ? [...shopifyFaq, shippingFaq, warrantyFaq] : [
     ...(isShay ? [
@@ -960,15 +968,19 @@ function ProductPage() {
 
 
 
-  const handleAdd = async () => {
+  const handleAdd = async (source: "main" | "sticky" = "main") => {
+    if (isLoading) return;
+    clarityEvent(source === "sticky" ? "sticky_add_click" : "add_click");
     if (needsSize) {
-      toast.error(isShay ? "יש לבחור גודל וצבע לפני ההוספה לסל" : "יש לבחור גודל לפני ההוספה לסל");
+      // The error sits next to the selector, which scrolls into view.
+      setSizeError(true);
+      clarityEvent("add_blocked_no_size");
       document.getElementById("size-selector")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     const purchaseVariant = isShay ? shayVariant : matchedVariant;
-    if (!purchaseVariant?.availableForSale) return;
-    await addItem({
+    if (!purchaseVariant?.availableForSale) { clarityEvent("add_blocked_unavailable"); return; }
+    const ok = await addItem({
       product: { node: data },
       variantId: purchaseVariant.id,
       variantTitle: purchaseVariant.title,
@@ -977,19 +989,30 @@ function ProductPage() {
       selectedOptions: purchaseVariant.selectedOptions || [],
       imageUrl: images[0]?.node.url,
     });
+    clarityEvent(ok ? "add_success" : "add_fail");
   };
+  const comboMissing = !needsSize && !matchedVariant && !isShay;
+  const anyAvailable = visibleVariantEdges.some((edge) => edge.node.availableForSale);
+  const inStock = needsSize ? anyAvailable : Boolean(variant?.availableForSale);
+  const is925 = /925/.test(`${data.title} ${data.description ?? ""}`);
 
   return (
     <div dir="rtl" className="min-h-screen bg-background">
       <Header />
-      {stickyOn && variant?.availableForSale && (
-        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-border bg-background px-4 py-3" dir="rtl">
+      {stickyOn && inStock && !comboMissing && (
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 flex items-center gap-3 border-t border-border bg-background px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]" dir="rtl">
+          <LiftFloatingButtons />
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-muted-foreground">{data.title}</p>
-            <p className="text-base font-medium">{formatPrice(variant.price.amount, variant.price.currencyCode)}</p>
+            <p className="text-base font-medium">
+              {formatPrice(variant!.price.amount, variant!.price.currencyCode)}
+              {variant?.compareAtPrice && parseFloat(variant.compareAtPrice.amount) > parseFloat(variant.price.amount) && (
+                <span className="ms-2 text-xs line-through text-muted-foreground/70">{formatPrice(variant.compareAtPrice.amount, variant.compareAtPrice.currencyCode)}</span>
+              )}
+            </p>
           </div>
-          <Button variant="hero" size="lg" className="shrink-0" onClick={handleAdd} disabled={isLoading}>
-            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : needsSize ? "בחירת מידה" : "הוספה לסל"}
+          <Button variant="hero" size="lg" className="shrink-0 min-w-[8.5rem]" onClick={() => handleAdd("sticky")} disabled={isLoading} aria-busy={isLoading}>
+            {isLoading ? <><Loader2 className="h-4 w-4 animate-spin" /> מוסיפים…</> : needsSize ? (isShay ? "בחירת גודל וצבע" : "בחירת מידה") : "הוספה לסל"}
           </Button>
         </div>
       )}
@@ -1156,8 +1179,11 @@ function ProductPage() {
               )
             )}
 
-            <p className="text-xs text-muted-foreground mb-8">
+            <p className="text-xs text-muted-foreground mb-1.5">
               {`המחיר כולל מע"מ • ${productShippingText(variant ? parseFloat(variant.price.amount) : 0, isHomeOnly && !isLia)}`}
+            </p>
+            <p className={`text-xs mb-8 ${inStock ? "text-foreground/80" : "text-destructive"}`}>
+              {inStock ? "✓ במלאי" : "אזל מהמלאי"}
             </p>
 
             {/* TRUST BADGES */}
@@ -1266,6 +1292,12 @@ function ProductPage() {
                     </p>
                   )}
 
+                  {isSize && sizeError && !sel && (
+                    <p role="alert" className="mt-3 text-sm text-destructive">
+                      יש לבחור {sizeLabel.replace(/^בחרי\s*/, "") || "מידה"} כדי להוסיף לסל
+                    </p>
+                  )}
+
                   {isSize && (
                     <div className="mt-3 space-y-2 max-w-[46ch]">
                       <p className="text-xs leading-relaxed text-muted-foreground">
@@ -1294,17 +1326,24 @@ function ProductPage() {
               );
             })}
 
+            {isShay && sizeError && needsSize && (
+              <p role="alert" className="mb-2 text-sm text-destructive">יש לבחור גודל וצבע כדי להוסיף לסל</p>
+            )}
             <div ref={setCtaEl}>
             <Button
               variant="hero"
               size="lg"
               className="w-full mt-3 h-14 text-[13px] tracking-[0.22em]"
-              onClick={handleAdd}
-              disabled={isLoading || !variant?.availableForSale || (!needsSize && !matchedVariant && !isShay)}
+              onClick={() => handleAdd("main")}
+              disabled={isLoading || !inStock || comboMissing}
+              aria-busy={isLoading}
             >
-              {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : variant?.availableForSale ? "הוספה לסל" : "אזל מהמלאי"}
+              {isLoading ? <><Loader2 className="h-4 w-4 animate-spin" /> מוסיפים לסל…</> : inStock && !comboMissing ? "הוספה לסל" : comboMissing ? "השילוב לא זמין" : "אזל מהמלאי"}
             </Button>
             </div>
+            {comboMissing && (
+              <p className="mt-2 text-xs text-muted-foreground">השילוב שבחרת לא קיים במלאי. אפשר לבחור צבע או מידה אחרים.</p>
+            )}
 
             {/* TRUST BADGES */}
             <div className="grid grid-cols-2 gap-3 mt-6 text-xs">
@@ -1320,10 +1359,12 @@ function ProductPage() {
                 <Shield className="h-4 w-4" />
                 <span>תשלום מאובטח באשראי או bit</span>
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <CreditCard className="h-4 w-4" />
-                <span>אשראי או bit</span>
-              </div>
+              {is925 && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Gem className="h-4 w-4" />
+                  <span>כסף סטרלינג 925</span>
+                </div>
+              )}
             </div>
 
             {/* ACCORDIONS */}
@@ -1519,4 +1560,13 @@ function ProductPage() {
       <Toaster position="top-center" />
     </div>
   );
+}
+
+/** While the bottom add-to-cart bar is shown, lift WhatsApp / accessibility / cookie buttons above it. */
+function LiftFloatingButtons() {
+  useEffect(() => {
+    document.body.classList.add("rs-sticky-cta");
+    return () => document.body.classList.remove("rs-sticky-cta");
+  }, []);
+  return null;
 }

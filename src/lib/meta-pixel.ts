@@ -2,6 +2,7 @@ import { advertisingAllowed, readConsent } from "./advertising-consent";
 import { NO_TRACKING } from "./safe-mode";
 import { gaCommerce, gaGrant, gaPageView, gaRevoke } from "./google-analytics";
 import { clarityGrant, clarityRevoke } from "./clarity";
+import { sendServerEvent, type ServerEventBody } from "./meta-capi";
 export const META_PIXEL_ID = "2901339290228652";
 type PixelArgs = unknown[];
 interface PixelFunction {
@@ -115,7 +116,11 @@ export function setProductView(items: Item[]) {
 export function trackCommerce(event: CommerceEvent, items: Item[]) {
   try {
     if (!granted || !permission() || !items.length) return;
-    dispatch("track", event, commerceParameters(items), { eventID: crypto.randomUUID() });
+    const eventId = crypto.randomUUID();
+    const params = commerceParameters(items);
+    dispatch("track", event, params, { eventID: eventId });
+    // Same event from the server, same eventID: Meta keeps one of the pair (see meta-capi.ts).
+    sendServerEvent(event, eventId, params as ServerEventBody["custom"]);
     gaCommerce(event, items);
   } catch { /* Advertising must never interrupt checkout or cart updates. */ }
 }

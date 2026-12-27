@@ -73,7 +73,7 @@ export function AccessibilityWidget() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="פתיחת תפריט נגישות"
-        className="fixed bottom-4 left-4 z-50 h-12 w-12 rounded-full bg-foreground text-background shadow-lg flex items-center justify-center hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+        className="rs-float fixed bottom-4 left-4 z-50 h-12 w-12 rounded-full bg-foreground text-background shadow-lg flex items-center justify-center hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-ring"
       >
         <Accessibility className="h-6 w-6" strokeWidth={1.5} />
       </button>

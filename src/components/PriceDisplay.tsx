@@ -53,7 +53,9 @@ export function PriceDisplay({
             size === "lg" ? "text-[11px]" : ""
           }`}
         >
-          {percent}% הנחה
+          {size === "lg" && compareAtAmount
+            ? `חוסכים ${formatPrice(String(Math.round((parseFloat(compareAtAmount) - parseFloat(amount)) * 100) / 100), currencyCode)} (${percent}%)`
+            : `${percent}% הנחה`}
         </span>
       )}
     </div>

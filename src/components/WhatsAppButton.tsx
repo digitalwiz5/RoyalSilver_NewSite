@@ -24,7 +24,7 @@ export function WhatsAppButton() {
   return (
     <div
       dir="rtl"
-      className={`fixed bottom-5 left-5 z-50 flex items-center transition-all duration-500 ${
+      className={`rs-float fixed bottom-5 left-5 z-50 flex items-center transition-all duration-500 ${
         mounted ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
       }`}
       style={{ pointerEvents: "auto" }}

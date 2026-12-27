@@ -73,7 +73,8 @@ interface CartStore {
   applyDiscountCode: (code: string) => Promise<void>;
   removeDiscountCode: () => Promise<void>;
   setShippingMethod: (method: ShippingMethod) => Promise<void>;
-  addItem: (item: Omit<CartItem, "lineId">) => Promise<void>;
+  /** Resolves true when Shopify accepted the line. */
+  addItem: (item: Omit<CartItem, "lineId">) => Promise<boolean>;
   updateQuantity: (variantId: string, quantity: number) => Promise<void>;
   removeItem: (variantId: string) => Promise<void>;
   clearCart: () => void;
@@ -103,7 +104,15 @@ const CART_COST_QUERY = `
 const CART_DISCOUNT_CODES_UPDATE_MUTATION = `
   mutation cartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]!) {
     cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {
-      cart { id discountCodes { code applicable } }
+      cart {
+        id
+        discountCodes { code applicable }
+        cost { subtotalAmount { amount currencyCode } }
+        discountAllocations { discountedAmount { amount currencyCode } }
+        lines(first: 100) {
+          edges { node { cost { subtotalAmount { amount } totalAmount { amount } } discountAllocations { discountedAmount { amount currencyCode } } } }
+        }
+      }
       userErrors { field message }
     }
   }`;
@@ -132,20 +141,10 @@ const CART_NOTE_UPDATE_MUTATION = `
   }`;
 
 async function pushShippingMethodToShopify(cartId: string, method: ShippingMethod) {
-  const opt = SHIPPING_OPTIONS[method];
-  const value = `${opt.label}${opt.price > 0 ? ` (${opt.price.toFixed(2)} ₪)` : " (חינם)"}`;
+  const { attributes, note } = shippingAttributes(method);
   try {
-    await storefrontApiRequest(CART_ATTRIBUTES_UPDATE_MUTATION, {
-      cartId,
-      attributes: [
-        { key: "שיטת משלוח", value },
-        { key: "shipping_method", value: "home_delivery" },
-      ],
-    });
-    await storefrontApiRequest(CART_NOTE_UPDATE_MUTATION, {
-      cartId,
-      note: `שיטת משלוח: ${value}`,
-    });
+    await storefrontApiRequest(CART_ATTRIBUTES_UPDATE_MUTATION, { cartId, attributes });
+    await storefrontApiRequest(CART_NOTE_UPDATE_MUTATION, { cartId, note });
   } catch {
     /* non-blocking */
   }
@@ -229,11 +228,24 @@ function saveBuyerEmail(email: string) {
   } catch { /* storage may be unavailable */ }
 }
 
+function shippingAttributes(method: ShippingMethod) {
+  const opt = SHIPPING_OPTIONS[method];
+  const value = `${opt.label}${opt.price > 0 ? ` (${opt.price.toFixed(2)} ₪)` : " (חינם)"}`;
+  return {
+    attributes: [
+      { key: "שיטת משלוח", value },
+      { key: "shipping_method", value: "home_delivery" },
+    ],
+    note: `שיטת משלוח: ${value}`,
+  };
+}
+
 async function createShopifyCart(item: CartItem) {
   const email = readBuyerEmail();
   const data = await storefrontApiRequest(CART_CREATE_MUTATION, {
     input: {
       lines: [{ quantity: item.quantity, merchandiseId: item.variantId }],
+      ...shippingAttributes("home"),
       ...(email ? { buyerIdentity: { email, countryCode: "IL" } } : {}),
     },
   });
@@ -279,6 +291,11 @@ async function removeLineFromShopifyCart(cartId: string, lineId: string) {
   return { success: true };
 }
 
+let addInFlight = false;
+let costInFlight: Promise<void> | null = null;
+let lastMutationAt = 0;
+const markMutation = () => { lastMutationAt = Date.now(); };
+
 export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
@@ -303,7 +320,8 @@ export const useCartStore = create<CartStore>()(
           set({ discountAmount: null, merchandiseSubtotal: null, merchandiseTotal: null });
           return;
         }
-        try {
+        if (costInFlight) return costInFlight;
+        costInFlight = (async () => { try {
           const data = await storefrontApiRequest(CART_COST_QUERY, { id: cartId });
           const cart = data?.data?.cart;
           if (!cart) throw new Error("Cart unavailable");
@@ -312,7 +330,10 @@ export const useCartStore = create<CartStore>()(
           set({ ...readDiscountCost(cart), discountApplicable: applicable });
         } catch {
           set({ discountAmount: null, merchandiseSubtotal: null, merchandiseTotal: null });
-        }
+        } finally {
+          costInFlight = null;
+        } })();
+        return costInFlight;
       },
 
       applyDiscountCode: async (code) => {
@@ -340,7 +361,9 @@ export const useCartStore = create<CartStore>()(
           );
           if (applied?.applicable) {
             set({ discountCode: applied.code, discountApplicable: true, discountError: null });
-            await get().refreshCartCost();
+            // The mutation already returns the new cost; only ask again if it did not.
+            if (result.cart.cost && result.cart.lines) set(readDiscountCost(result.cart));
+            else await get().refreshCartCost();
           } else {
             set({
               discountCode: null,
@@ -396,11 +419,21 @@ export const useCartStore = create<CartStore>()(
       },
 
       addItem: async (item) => {
+        // A double tap (or the main and sticky buttons together) must not add the item twice
+        // or report AddToCart twice: one add at a time, the rest are ignored until it finishes.
+        if (addInFlight) return false;
+        addInFlight = true;
         const { items, cartId, clearCart } = get();
         const existing = items.find((i) => i.variantId === item.variantId);
         set({ shippingMethod: "home" });
         set({ isLoading: true });
         let added = false;
+        const opened = () => {
+          // Show the cart right away; the total says "updating" until Shopify returns the new cost.
+          set({ merchandiseTotal: null, discountAmount: null, merchandiseSubtotal: null });
+          markMutation();
+          window.dispatchEvent(new Event(OPEN_CART_EVENT));
+        };
         try {
           if (!cartId) {
             const result = await createShopifyCart({ ...item, lineId: null });
@@ -410,30 +443,34 @@ export const useCartStore = create<CartStore>()(
                 checkoutUrl: result.checkoutUrl,
                 items: [{ ...item, lineId: result.lineId }],
               });
-              await pushShippingMethodToShopify(result.cartId, "home");
               trackCommerce("AddToCart", [item]);
               added = true;
+              opened();
             }
           } else if (existing) {
             const newQty = existing.quantity + item.quantity;
-            if (!existing.lineId) return;
+            if (!existing.lineId) return false;
             const result = await updateShopifyCartLine(cartId, existing.lineId, newQty);
             if (result.success) {
               const cur = get().items;
               set({ items: cur.map((i) => (i.variantId === item.variantId ? { ...i, quantity: newQty } : i)) });
               trackCommerce("AddToCart", [item]);
               added = true;
+              opened();
             } else if (result.cartNotFound) clearCart();
           } else {
             const result = await addLineToShopifyCart(cartId, { ...item, lineId: null });
             if (result.success) {
               const cur = get().items;
+              // The cart already carries the shipping attributes from when it was created.
               set({ items: [...cur, { ...item, lineId: result.lineId ?? null }] });
-              await pushShippingMethodToShopify(cartId, "home");
               trackCommerce("AddToCart", [item]);
               added = true;
+              opened();
             } else if (result.cartNotFound) clearCart();
           }
+        } catch {
+          /* network failure: reported below */
         } finally {
           if (get().items.length > 0) {
             const code = get().discountCode;
@@ -447,12 +484,15 @@ export const useCartStore = create<CartStore>()(
                 await get().refreshCartCost();
               }
             } else await get().refreshCartCost();
+            // A refused or failed code leaves no total behind; read the cart's own.
+            if (get().merchandiseTotal === null) await get().refreshCartCost();
           }
           set({ isLoading: false });
-          // Open the cart so the shopper sees the item and the checkout button right away.
-          if (added) window.dispatchEvent(new Event(OPEN_CART_EVENT));
-          else toast.error("לא הצלחנו להוסיף לסל. נסו שוב.");
+          markMutation();
+          addInFlight = false;
+          if (!added) toast.error("לא הצלחנו להוסיף לסל. בדקו את החיבור ונסו שוב.");
         }
+        return added;
       },
 
       updateQuantity: async (variantId, quantity) => {
@@ -460,17 +500,24 @@ export const useCartStore = create<CartStore>()(
         const { items, cartId, clearCart } = get();
         const item = items.find((i) => i.variantId === variantId);
         if (!item?.lineId || !cartId) return;
-        set({ isLoading: true });
+        const previous = item.quantity;
+        const setQty = (q: number) => set({ items: get().items.map((i) => (i.variantId === variantId ? { ...i, quantity: q } : i)) });
+        setQty(quantity);
+        set({ isLoading: true, merchandiseTotal: null });
         try {
           const result = await updateShopifyCartLine(cartId, item.lineId, quantity);
           if (result.success) {
-            const cur = get().items;
-            set({ items: cur.map((i) => (i.variantId === variantId ? { ...i, quantity } : i)) });
             const code = get().discountCode;
             if (code) await get().applyDiscountCode(code);
-            else await get().refreshCartCost();
+            if (!code || get().merchandiseTotal === null) await get().refreshCartCost();
           } else if (result.cartNotFound) clearCart();
+          else { setQty(previous); toast.error("לא הצלחנו לעדכן את הכמות. ייתכן שאין מספיק במלאי."); await get().refreshCartCost(); }
+        } catch {
+          setQty(previous);
+          toast.error("לא הצלחנו לעדכן את הכמות. נסו שוב.");
+          await get().refreshCartCost();
         } finally {
+          markMutation();
           set({ isLoading: false });
         }
       },
@@ -479,16 +526,23 @@ export const useCartStore = create<CartStore>()(
         const { items, cartId, clearCart } = get();
         const item = items.find((i) => i.variantId === variantId);
         if (!item?.lineId || !cartId) return;
+        const before = get().items;
+        const remaining = before.filter((i) => i.variantId !== variantId);
+        if (remaining.length > 0) set({ items: remaining, merchandiseTotal: null });
         set({ isLoading: true });
         try {
           const result = await removeLineFromShopifyCart(cartId, item.lineId);
           if (result.success) {
-            const cur = get().items;
-            const newItems = cur.filter((i) => i.variantId !== variantId);
-            newItems.length === 0 ? clearCart() : set({ items: newItems });
-            if (newItems.length > 0) await get().refreshCartCost();
+            if (remaining.length === 0) clearCart();
+            else await get().refreshCartCost();
           } else if (result.cartNotFound) clearCart();
+          else { set({ items: before }); toast.error("לא הצלחנו להסיר את הפריט. נסו שוב."); await get().refreshCartCost(); }
+        } catch {
+          set({ items: before });
+          toast.error("לא הצלחנו להסיר את הפריט. נסו שוב.");
+          await get().refreshCartCost();
         } finally {
+          markMutation();
           set({ isLoading: false });
         }
       },
@@ -515,9 +569,11 @@ export const useCartStore = create<CartStore>()(
         // A saved code that has expired (e.g. HANUKAH10 after the promo) is dropped, and a failed price
         // refresh (flaky in-app browsers) no longer blocks the way to checkout.
         const code = get().discountCode;
+        // The fresh checkout link is read alongside the price check, not after it.
+        const freshLink = storefrontApiRequest(CART_CHECKOUT_URL_QUERY, { id: get().cartId }).catch(() => undefined);
         try {
           if (code) await get().applyDiscountCode(code);
-          await get().refreshCartCost();
+          if (!code || get().merchandiseTotal === null) await get().refreshCartCost();
         } catch { /* checkout shows the real total */ }
         if (code && !get().discountApplicable) {
           clarityEvent("checkout_code_dropped");
@@ -526,7 +582,7 @@ export const useCartStore = create<CartStore>()(
         if (get().merchandiseTotal === null) clarityEvent("checkout_total_unverified");
         // Use the checkout link Shopify gives for this cart now, not one saved days ago in the browser.
         try {
-          const fresh = await storefrontApiRequest(CART_CHECKOUT_URL_QUERY, { id: get().cartId });
+          const fresh = await freshLink;
           const latest = fresh?.data?.cart?.checkoutUrl;
           if (latest) set({ checkoutUrl: latest });
           else if (fresh?.data && !fresh.data.cart) { clarityEvent("checkout_cart_missing"); get().clearCart(); return null; }
@@ -542,8 +598,8 @@ export const useCartStore = create<CartStore>()(
 
 
       syncCart: async () => {
-        const { cartId, isSyncing, clearCart } = get();
-        if (!cartId || isSyncing) return;
+        const { cartId, isSyncing, isLoading, clearCart } = get();
+        if (!cartId || isSyncing || isLoading || Date.now() - lastMutationAt < 15_000) return;
         set({ isSyncing: true });
         try {
           const data = await storefrontApiRequest(CART_QUERY, { id: cartId });

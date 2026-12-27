@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cartAddOns, giftPool, productFamily, productMinPrice } from "./gifts";
+import { cartAddOns, giftPool, oneClickVariant, productFamily, productMinPrice, rankAddOnsForGap } from "./gifts";
 import type { ShopifyProduct } from "./shopify";
 
 const make = (id: string, title: string, price: number, tags: string[] = ["נשים"], available = true): ShopifyProduct => ({
@@ -29,5 +29,21 @@ describe("gifts", () => {
     const out = cartAddOns(catalog, [{ productId: "n1", handle: "n1", title: "שרשרת א", tags: ["נשים"] }]);
     assert.deepEqual(out.map((p) => p.node.id), ["e1", "r1"]);
     assert.deepEqual(cartAddOns(catalog, []), []);
+  });
+});
+
+describe("cart add-ons toward free shipping", () => {
+  const a = make("a", "צמיד א", 60), b = make("b", "עגילים ב", 129), c = make("c", "שרשרת ג", 99), d = make("d", "טבעת ד", 189);
+  it("puts the cheapest piece that closes the gap first", () => {
+    assert.deepEqual(rankAddOnsForGap([a, b, c, d], 90).map((p) => p.node.id), ["c", "b", "d", "a"]);
+  });
+  it("keeps the original order when free shipping is already reached", () => {
+    assert.deepEqual(rankAddOnsForGap([a, b, c], 0).map((p) => p.node.id), ["a", "b", "c"]);
+  });
+  it("adds in one click only a single available variant", () => {
+    assert.ok(oneClickVariant(a));
+    assert.equal(oneClickVariant(make("x", "צמיד", 50, ["נשים"], false)), null);
+    const sized = { node: { ...a.node, variants: { edges: [...a.node.variants.edges, a.node.variants.edges[0]] } } };
+    assert.equal(oneClickVariant(sized), null);
   });
 });

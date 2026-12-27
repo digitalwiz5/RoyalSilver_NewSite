@@ -299,3 +299,9 @@ html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; text-render
 /* horizontal quick-category rail */
 .rs-rail { scrollbar-width: none; }
 .rs-rail::-webkit-scrollbar { display: none; }
+
+/* Product page bottom add-to-cart bar (phones): floating buttons move above it instead of covering it. */
+.rs-float { transition: margin-bottom 0.2s ease; }
+@media (max-width: 767px) {
+  body.rs-sticky-cta .rs-float { margin-bottom: 4.75rem; }
+}
