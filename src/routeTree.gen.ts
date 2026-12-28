@@ -19,6 +19,7 @@ import { Route as ReturnsRouteImport } from './routes/returns'
 import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ApiAgentRouteImport } from './routes/api.agent'
 import { Route as ApiMetaEventsRouteImport } from './routes/api.meta-events'
 import { Route as ApiReviewsRouteImport } from './routes/api.reviews'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
@@ -76,6 +77,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAgentRoute = ApiAgentRouteImport.update({
+  id: '/api/agent',
+  path: '/api/agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMetaEventsRoute = ApiMetaEventsRouteImport.update({
   id: '/api/meta-events',
   path: '/api/meta-events',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/shipping': typeof ShippingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/meta-events': typeof ApiMetaEventsRoute
   '/api/reviews': typeof ApiReviewsRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/shipping': typeof ShippingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/meta-events': typeof ApiMetaEventsRoute
   '/api/reviews': typeof ApiReviewsRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/shipping': typeof ShippingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/meta-events': typeof ApiMetaEventsRoute
   '/api/reviews': typeof ApiReviewsRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/agent'
     | '/api/meta-events'
     | '/api/reviews'
     | '/category/$slug'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/agent'
     | '/api/meta-events'
     | '/api/reviews'
     | '/category/$slug'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/shipping'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/agent'
     | '/api/meta-events'
     | '/api/reviews'
     | '/category/$slug'
@@ -230,6 +242,7 @@ export interface RootRouteChildren {
   ShippingRoute: typeof ShippingRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  ApiAgentRoute: typeof ApiAgentRoute
   ApiMetaEventsRoute: typeof ApiMetaEventsRoute
   ApiReviewsRoute: typeof ApiReviewsRoute
   CategorySlugRoute: typeof CategorySlugRoute
@@ -310,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/agent': {
+      id: '/api/agent'
+      path: '/api/agent'
+      fullPath: '/api/agent'
+      preLoaderRoute: typeof ApiAgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/meta-events': {
       id: '/api/meta-events'
       path: '/api/meta-events'
@@ -366,6 +386,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShippingRoute: ShippingRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  ApiAgentRoute: ApiAgentRoute,
   ApiMetaEventsRoute: ApiMetaEventsRoute,
   ApiReviewsRoute: ApiReviewsRoute,
   CategorySlugRoute: CategorySlugRoute,

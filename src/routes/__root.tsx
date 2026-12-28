@@ -14,6 +14,7 @@ import { IS_PREVIEW, IS_STAGING, NOINDEX } from "@/lib/safe-mode";
 import { AccessibilityWidget } from "@/components/AccessibilityWidget";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { AdvertisingConsent } from "@/components/AdvertisingConsent";
+import { AgentLauncher } from "@/components/agent/AgentLauncher";
 import { DiscountBenefit } from "@/components/DiscountBenefit";
 import { SignupPopup } from "@/components/SignupPopup";
 
@@ -116,6 +117,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
         {children}
         <AccessibilityWidget />
         <WhatsAppButton />
+        <AgentLauncher />
         <Scripts />
       </body>
     </html>
