@@ -36,6 +36,17 @@ const navGroups: NavGroup[] = [
   },
 ];
 
+// Desktop: every category one click away (mobile keeps the grouped side menu).
+const desktopNav: Array<{ label: string; slug?: string; to?: "/gifts" } | { label: string; items: NavItem[] }> = [
+  { label: "שרשראות", slug: "necklaces" },
+  { label: "עגילים", slug: "earrings" },
+  { label: "טבעות", slug: "rings" },
+  { label: "צמידים", slug: "bracelets" },
+  { label: "סטים", slug: "sets" },
+  { label: "גברים", items: navGroups[1].items },
+  { label: "מתנות", to: "/gifts" },
+];
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = useLocation({ select: (l) => l.pathname });
@@ -107,34 +118,34 @@ export function Header() {
             royalsilver
           </Link>
         </div>
-        <nav className="hidden md:flex items-center gap-8 text-sm tracking-wider">
-          <Link to="/" className="hover:opacity-60 transition">
-            הכל
-          </Link>
-          <Link to="/gifts" className="hover:opacity-60 transition">
-            מתנות
-          </Link>
-          {navGroups.map((g) => (
-            <div key={g.label} className="relative group">
-              <button className="flex items-center gap-1 hover:opacity-60 transition py-4">
-                {g.label}
-                <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
-              </button>
-              <div className="absolute top-full right-0 hidden group-hover:block pt-1 min-w-44">
-                <div className="bg-background border border-border shadow-sm py-2">
-                  {g.items.map((item) => (
-                    <Link
-                      key={item.slug}
-                      to="/category/$slug"
-                      params={{ slug: item.slug }}
-                      className="block px-5 py-2.5 hover:bg-secondary transition whitespace-nowrap"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
+        <nav aria-label="קטגוריות" className="hidden md:flex items-center text-sm tracking-wider">
+          {desktopNav.map((item, i) => (
+            <span key={item.label} className="flex items-center">
+              {i > 0 && <span aria-hidden="true" className="mx-1 h-3.5 w-px bg-border" />}
+              {"items" in item ? (
+                <span className="relative group">
+                  <button type="button" className="flex items-center gap-1 px-3 py-4 hover:opacity-60 transition">
+                    {item.label}
+                    <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  </button>
+                  <span className="absolute top-full right-0 hidden group-hover:block group-focus-within:block pt-1 min-w-44 z-50">
+                    <span className="block bg-background border border-border shadow-sm py-2">
+                      {item.items.map((sub) => (
+                        <Link key={sub.slug} to="/category/$slug" params={{ slug: sub.slug }} className="block px-5 py-2.5 hover:bg-secondary transition whitespace-nowrap">
+                          {sub.label}
+                        </Link>
+                      ))}
+                    </span>
+                  </span>
+                </span>
+              ) : item.to === "/gifts" ? (
+                <Link to="/gifts" className="px-3 py-4 hover:opacity-60 transition">{item.label}</Link>
+              ) : (
+                <Link to="/category/$slug" params={{ slug: item.slug! }} className="px-3 py-4 hover:opacity-60 transition" activeProps={{ className: "underline underline-offset-8" }}>
+                  {item.label}
+                </Link>
+              )}
+            </span>
           ))}
         </nav>
         <div className="flex items-center gap-1 sm:gap-3">

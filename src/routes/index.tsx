@@ -4,6 +4,9 @@ import { Header } from "@/components/Header";
 import { useCartSync } from "@/hooks/useCartSync";
 import { Toaster } from "@/components/ui/sonner";
 import { BestSellers } from "@/components/BestSellers";
+import { NewArrivals } from "@/components/NewArrivals";
+import { TrustBar } from "@/components/TrustBar";
+import foundersImg from "@/assets/founders-chen.jpg";
 import { SocialLinks, socialLinks } from "@/components/SocialLinks";
 
 import heroVideo from "@/assets/hero-video.mp4.asset.json";
@@ -86,11 +89,12 @@ function Home() {
 
 
   const collections = [
-    { src: ringsImg, title: "טבעות נשים", slug: "rings" },
-    { src: earringsImg, title: "עגילי נשים", slug: "earrings" },
-    { src: necklacesImg, title: "שרשראות נשים", slug: "necklaces" },
-    { src: braceletsAsset.url, title: "צמידים נשים", slug: "bracelets" },
+    { src: earringsImg, title: "עגילים", slug: "earrings" },
+    { src: necklacesImg, title: "שרשראות", slug: "necklaces" },
+    { src: braceletsAsset.url, title: "צמידים", slug: "bracelets" },
+    { src: ringsImg, title: "טבעות", slug: "rings" },
     { src: setsAsset.url, title: "סטים", slug: "sets" },
+    { src: eitanModelAsset.url, title: "לגבר", slug: "men-bracelets" },
   ] as const;
 
   const menCollections = [
@@ -103,7 +107,7 @@ function Home() {
       <Header />
 
       {/* INTRO VIDEO */}
-      <section className="relative w-full h-[78vh] md:h-[86vh] overflow-hidden bg-secondary">
+      <section className="relative w-full h-[68vh] md:h-[74vh] overflow-hidden bg-secondary">
         <video
           ref={videoRef}
           key={heroVideo.filename}
@@ -154,6 +158,11 @@ function Home() {
         </ul>
       </nav>
 
+      {/* NEW ARRIVALS — products with a visible add button right after the hero */}
+      <NewArrivals />
+
+      <TrustBar />
+
       {/* COLLECTIONS */}
       <section id="collections" className="container mx-auto px-4 md:px-6 py-20 md:py-28">
         <div className="text-center mb-12 md:mb-16 rs-reveal">
@@ -165,26 +174,19 @@ function Home() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
           {collections.map((c, i) => (
             <Link
               key={c.slug}
               to="/category/$slug"
               params={{ slug: c.slug }}
-              className={`rs-tile rs-reveal relative overflow-hidden group block ${
-                i === 0 ? "col-span-2 aspect-[5/4] md:aspect-auto md:row-span-2" : "aspect-[4/5]"
-              }`}
+              className={`rs-tile rs-reveal relative overflow-hidden group block ${i < 2 ? "md:col-span-2 aspect-[3/4] md:aspect-[5/6]" : "aspect-[3/4]"}`}
             >
-              <img
-                src={c.src}
-                alt={c.title}
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-foreground/55 via-foreground/5 to-transparent" />
-              <div className="absolute bottom-5 right-5 md:bottom-8 md:right-8 text-background">
-                <h3 className={`font-serif font-light italic ${i === 0 ? "text-3xl md:text-5xl" : "text-xl md:text-3xl"}`}>{c.title}</h3>
-                <span className="rs-link text-[0.6875rem] tracking-[0.22em] uppercase mt-2 md:mt-3">צפי בקולקציה</span>
+              <img src={c.src} alt={c.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-foreground/55 via-foreground/0 to-transparent" />
+              <div className="absolute bottom-5 inset-x-0 flex flex-col items-center gap-3 text-background">
+                <h3 className={`font-serif font-light italic ${i < 2 ? "text-3xl md:text-5xl" : "text-2xl md:text-3xl"}`}>{c.title}</h3>
+                <span className="bg-background text-foreground text-xs px-4 py-2 transition-colors group-hover:bg-foreground group-hover:text-background">לקטגוריה</span>
               </div>
             </Link>
           ))}
@@ -250,46 +252,24 @@ function Home() {
       </section>
 
       {/* BEST SELLERS */}
-      <BestSellers />
+      <BestSellers showAction />
 
-      {/* BRAND STORY */}
-      <section className="container mx-auto px-6 py-20 md:py-28 border-t border-border">
-        <div className="grid md:grid-cols-2 gap-10 md:gap-20 items-center max-w-5xl mx-auto">
-          <div className="rs-tile relative aspect-[4/5] overflow-hidden rs-reveal">
-            <img src={necklacesImg} alt="שרשרת עדינה מקולקציית Royal Silver" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+      {/* FOUNDERS */}
+      <section aria-labelledby="founders-title" className="border-t border-border">
+        <div className="container mx-auto px-6 py-20 md:py-28 grid md:grid-cols-2 gap-10 md:gap-20 items-center max-w-5xl">
+          <div className="relative aspect-[4/5] overflow-hidden bg-secondary rs-reveal">
+            <img src={foundersImg} alt="חן לב, הבעלים של Royal Silver, עונדת שרשרת מהחנות" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
           </div>
-          <div className="text-center md:text-start rs-reveal">
-          <h2 className="font-serif text-4xl md:text-5xl font-light italic mb-6">כל תכשיט נבחר בקפידה</h2>
-          <span className="rs-rule mb-8 mx-auto md:mx-0 md:ms-0" aria-hidden="true" />
-          <p className="text-[15px] md:text-base text-foreground/75 leading-[2] mb-4">
-            ב־Royal Silver | רויאל סילבר אנחנו מאמינים שתכשיט הוא הרבה יותר מאביזר – הוא חלק מהרגעים שאת רוצה לזכור.
-          </p>
-          <p className="text-[15px] md:text-base text-foreground/75 leading-[2] mb-4">
-            לכן אנחנו מקפידים לבחור קולקציות איכותיות, בעיצובים על־זמניים ובגימור מוקפד, כדי שתוכלי ליהנות מתכשיט שנראה נפלא גם ביום הראשון וגם הרבה אחריו.
-          </p>
-          <p className="text-[15px] md:text-base text-foreground/75 leading-[2]">
-            המטרה שלנו פשוטה: להעניק לך חווית קנייה נעימה, שירות אישי ותכשיטים שתשמחי לענוד שוב ושוב.
-          </p>
+          <div className="rs-reveal text-center md:text-start">
+            <p className="rs-eyebrow mb-4">מי אנחנו</p>
+            <h2 id="founders-title" className="font-serif text-4xl md:text-5xl font-light italic mb-6">חן וליאור</h2>
+            <p className="text-[15px] md:text-base text-foreground/75 leading-[2] mb-8">
+              Royal Silver הוא העסק של חן לב ובן הזוג שלה, ליאור. חן בוחרת תכשיטים שמתאימים גם לנערה וגם לאמא שלה, ומצלמת איתם בעצמה.
+            </p>
+            <Link to="/category/$slug" params={{ slug: "necklaces" }} className="rs-btn-ghost">לתכשיטים של חן</Link>
           </div>
         </div>
       </section>
-
-      {/* VALUES */}
-      <section className="bg-secondary py-20">
-        <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-          {[
-            { t: "חומרים איכותיים", d: "כסף סטרלינג 925, נירוסטה וציפויים עמידים — היפואלרגני וללא ניקל." },
-            { t: "משלוח עד הבית ב־29.90 ₪", d: "משלוח עד הבית ב־29.90 ₪, לכל הארץ." },
-            { t: "14 יום להחזרה", d: "בהתאם למדיניות ההחזרות." },
-          ].map((v) => (
-            <div key={v.t}>
-              <h3 className="font-serif text-2xl italic mb-3">{v.t}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{v.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
 
       {/* FOOTER */}
       <footer className="border-t border-border">

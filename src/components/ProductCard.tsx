@@ -29,7 +29,8 @@ function isInfographicImage(img: { node: { altText: string | null } }) {
   return /מדריך|טבלת|מידות|infographic|קולאז|collage|grid|6 תמונות|שישה/i.test(img.node.altText || "");
 }
 
-export function ProductCard({ product, categorySlug }: { product: ShopifyProduct; categorySlug?: string }) {
+/** showAction: a visible add/choose button under the price (homepage grids), not only on hover. */
+export function ProductCard({ product, categorySlug, showAction = false }: { product: ShopifyProduct; categorySlug?: string; showAction?: boolean }) {
   const node = product.node;
   const variant = node.handle === "שרשרת-מגן-דוד-ה-לבן"
     ? node.variants.edges.find((edge) => edge.node.sku === "JNM1118-1")?.node
@@ -98,7 +99,7 @@ export function ProductCard({ product, categorySlug }: { product: ShopifyProduct
             style={{ opacity: hover ? 1 : 0 }}
           />
         )}
-        {needsSelection ? (
+        {showAction ? null : needsSelection ? (
           <span className="absolute bottom-3 left-3 right-3 bg-background/95 text-foreground text-xs text-center py-3 opacity-0 group-hover:opacity-100 transition-opacity">{node.handle === SHAY_HANDLE ? "בחירת גודל וצבע" : "בחירת אפשרויות"}</span>
         ) : <Button
           variant="ghost"
@@ -123,6 +124,22 @@ export function ProductCard({ product, categorySlug }: { product: ShopifyProduct
           compareAtAmount={node.compareAtPriceRange?.minVariantPrice.amount}
           prefix={hasPriceRange ? "החל מ־" : undefined}
         />
+        {showAction && (
+          needsSelection || !variant?.availableForSale ? (
+            <span className="mt-3 flex min-h-11 items-center justify-center border border-foreground/80 text-xs tracking-wider transition-colors group-hover:bg-foreground group-hover:text-background">
+              {variant?.availableForSale === false && !needsSelection ? "אזל מהמלאי" : "בחירת אפשרויות"}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={onAdd}
+              disabled={isLoading}
+              className="mt-3 flex min-h-11 w-full items-center justify-center border border-foreground/80 text-xs tracking-wider transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
+            >
+              {isLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : "הוספה לסל"}
+            </button>
+          )
+        )}
 
 
       </div>

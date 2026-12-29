@@ -6,7 +6,7 @@ import { isPurchasable } from "@/lib/gifts";
 // Real sales ranking from Shopify (sortKey BEST_SELLING), not a manual or default-order pick.
 const BEST_SELLING_QUERY = PRODUCTS_QUERY.replace("products(first: $first, query: $query)", "products(first: $first, query: $query, sortKey: BEST_SELLING)");
 
-export function BestSellers() {
+export function BestSellers({ showAction = false }: { showAction?: boolean }) {
   const { data, isLoading } = useQuery({
     queryKey: ["products", "bestsellers"],
     queryFn: async () => {
@@ -39,7 +39,7 @@ export function BestSellers() {
             .filter((p) => !isHiddenHandle(p.node.handle) && isPurchasable(p))
             .slice(0, 4)
             .map((p) => (
-              <ProductCard key={p.node.id} product={p} />
+              <ProductCard key={p.node.id} product={p} showAction={showAction} />
             ))}
         </div>
       ) : null}
