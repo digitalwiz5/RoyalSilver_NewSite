@@ -11,13 +11,13 @@ export function TrustBar() {
     { icon: MessageCircle, title: "מענה בוואטסאפ", text: BRAND_IDENTITY.displayTelephone },
   ];
   return (
-    <section aria-label="למה לקנות אצלנו" className="border-y border-border">
-      <ul className="container mx-auto grid grid-cols-2 md:grid-cols-4">
+    <section aria-label="למה לקנות אצלנו">
+      <ul className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
         {items.map(({ icon: Icon, title, text }, i) => (
-          <li key={title} className={`flex flex-col items-center gap-1.5 px-3 py-6 text-center ${i % 2 ? "" : "border-e border-border md:border-e"} ${i < 2 ? "border-b md:border-b-0 border-border" : ""} ${i === 1 ? "md:border-e" : ""}`}>
-            <Icon className="h-5 w-5 mb-1" strokeWidth={1.3} aria-hidden="true" />
-            <p className="text-sm font-medium">{title}</p>
-            <p className="text-xs text-muted-foreground"><bdi>{text}</bdi></p>
+          <li key={title} className={`px-2.5 py-[22px] text-center ${i % 2 ? "border-s border-border" : ""} ${i >= 2 ? "border-t border-border lg:border-t-0" : ""} ${i === 2 ? "lg:border-s" : ""}`}>
+            <Icon className="mx-auto mb-2.5 h-7 w-7" strokeWidth={1.4} aria-hidden="true" />
+            <p className="text-sm font-bold">{title}</p>
+            <p className="mt-0.5 text-[12.5px] text-muted-foreground"><bdi>{text}</bdi></p>
           </li>
         ))}
       </ul>

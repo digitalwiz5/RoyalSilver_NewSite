@@ -14,6 +14,7 @@ import { IS_PREVIEW, IS_STAGING, NOINDEX } from "@/lib/safe-mode";
 import { AccessibilityWidget } from "@/components/AccessibilityWidget";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { AdvertisingConsent } from "@/components/AdvertisingConsent";
+import { SiteFooter } from "@/components/SiteFooter";
 import { AgentLauncher } from "@/components/agent/AgentLauncher";
 import { DiscountBenefit } from "@/components/DiscountBenefit";
 import { SignupPopup } from "@/components/SignupPopup";
@@ -95,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Heebo:wght@300;400;500;600&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Jost:wght@300&family=Open+Sans:wght@400;600;700&family=Secular+One&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
     ],
@@ -138,6 +139,7 @@ function RootComponent() {
       )}
       <DiscountBenefit />
       <Outlet />
+      <SiteFooter />
       <AdvertisingConsent />
       <SignupPopup />
     </QueryClientProvider>

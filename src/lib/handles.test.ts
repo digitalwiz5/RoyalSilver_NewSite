@@ -1,5 +1,5 @@
 import { describe, it } from "node:test";
-import { categoryQuery } from "@/routes/category.$slug";
+import { categoryQuery } from "@/lib/categories";
 import { strict as assert } from "node:assert";
 import { HIDDEN_HANDLES, HOME_ONLY_HANDLES, PRETTY_TO_REAL_HANDLE, REAL_TO_PRETTY_HANDLE } from "./handles";
 import { OMER_HANDLE, OMER_COLOR_IMAGE } from "./omer";

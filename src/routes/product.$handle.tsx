@@ -1172,7 +1172,7 @@ function ProductPage() {
 
           {/* DETAILS */}
           <div className="md:py-4">
-            <h1 className="font-serif text-[1.75rem] md:text-4xl font-light italic mb-5 leading-[1.25]">{data.title}</h1>
+            <h1 className="font-sans font-bold text-[clamp(22px,5vw,30px)] mb-4 leading-[1.3]">{data.title}</h1>
 
             {subtitle && (
               <p className="text-[15px] md:text-base text-foreground/70 leading-[1.9] mb-7 max-w-[42ch]">

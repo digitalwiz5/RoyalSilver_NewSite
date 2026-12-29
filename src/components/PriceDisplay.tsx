@@ -31,8 +31,8 @@ export function PriceDisplay({
         <span
           className={
             size === "lg"
-              ? "text-2xl md:text-[26px] text-foreground"
-              : "text-sm text-foreground"
+              ? "text-[22px] font-bold text-foreground"
+              : "text-sm font-bold text-foreground"
           }
         >
           {current}
