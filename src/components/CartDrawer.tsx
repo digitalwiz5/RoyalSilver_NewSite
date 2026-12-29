@@ -128,7 +128,7 @@ export function CartDrawer() {
       </SheetTrigger>
       <SheetContent side="left" className="w-full sm:max-w-md flex flex-col" dir="rtl">
         <SheetHeader>
-          <SheetTitle className="font-serif text-2xl tracking-wide">העגלה שלי</SheetTitle>
+          <SheetTitle className="font-sans text-[17px] font-bold">הסל שלי</SheetTitle>
           <SheetDescription>
             {totalItems === 0
               ? "העגלה ריקה"

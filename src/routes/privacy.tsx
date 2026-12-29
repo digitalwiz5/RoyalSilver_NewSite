@@ -209,37 +209,6 @@ function PrivacyPage() {
         </div>
       </main>
 
-      {/* FOOTER */}
-      <footer className="border-t border-border mt-12">
-        <div className="container mx-auto px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
-          <div className="col-span-2">
-            <h3 className="font-serif text-3xl italic mb-3">Royal Silver</h3>
-            <p className="text-muted-foreground max-w-xs">תכשיטים עדינים, עיצוב נצחי. | Delicate jewelry, timeless design.</p>
-          </div>
-          <div>
-            <h4 className="font-medium mb-3">חנות | Shop</h4>
-            <ul className="space-y-2 text-muted-foreground">
-              <li>שרשראות | Necklaces</li>
-              <li>עגילים | Earrings</li>
-              <li>טבעות | Rings</li>
-              <li>צמידים | Bracelets</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-medium mb-3">שירות | Service</h4>
-            <ul className="space-y-2 text-muted-foreground">
-              <li>צרי קשר | Contact</li>
-              <li>משלוחים | Shipping</li>
-              <li>החזרות | Returns</li>
-              <li><Link to="/accessibility" className="hover:opacity-70">הצהרת נגישות | Accessibility</Link></li>
-              <li><Link to="/terms" className="hover:opacity-70">תקנון ותנאי שימוש | Terms</Link></li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-          © 2026 Royal Silver | רויאל סילבר. כל הזכויות שמורות | All rights reserved.
-        </div>
-      </footer>
     </div>
   );
 }

@@ -1,10 +1,12 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { HOME_ONLY_HANDLES, PRETTY_TO_REAL_HANDLE } from "@/lib/handles";
 import { promoBannerText, isPromoActive, STANDING_BANNER } from "@/lib/promo";
-import { ChevronDown, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
+import { WishlistDrawer } from "@/components/WishlistDrawer";
+import necklacesTile from "@/assets/studio/tile-necklaces.jpg";
+import earringsTile from "@/assets/studio/tile-earrings.jpg";
 import { useState } from "react";
 import { CartDrawer } from "@/components/CartDrawer";
-import { SocialLinks } from "@/components/SocialLinks";
 import {
   Sheet,
   SheetContent,
@@ -13,39 +15,32 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-type NavItem = { label: string; slug: string };
-type NavGroup = { label: string; items: NavItem[] };
-
-const navGroups: NavGroup[] = [
-  {
-    label: "נשים",
-    items: [
-      { label: "שרשראות נשים", slug: "necklaces" },
-      { label: "עגילי נשים", slug: "earrings" },
-      { label: "טבעות נשים", slug: "rings" },
-      { label: "צמידים נשים", slug: "bracelets" },
-      { label: "סטים", slug: "sets" },
-    ],
-  },
-  {
-    label: "גברים",
-    items: [
-      { label: "שרשראות גברים", slug: "men-necklaces" },
-      { label: "צמידים גברים", slug: "men-bracelets" },
-    ],
-  },
-];
-
-// Desktop: every category one click away (mobile keeps the grouped side menu).
-const desktopNav: Array<{ label: string; slug?: string; to?: "/gifts" } | { label: string; items: NavItem[] }> = [
+type SiteLink = { label: string; slug?: string; to?: "/gifts" | "/" };
+const catLinks: SiteLink[] = [
+  { label: "חדש באתר", to: "/" },
   { label: "שרשראות", slug: "necklaces" },
   { label: "עגילים", slug: "earrings" },
-  { label: "טבעות", slug: "rings" },
   { label: "צמידים", slug: "bracelets" },
+  { label: "טבעות", slug: "rings" },
   { label: "סטים", slug: "sets" },
-  { label: "גברים", items: navGroups[1].items },
+  { label: "גברים", slug: "men-necklaces" },
   { label: "מתנות", to: "/gifts" },
 ];
+const menuLinks: SiteLink[] = [
+  ...catLinks.slice(1, 6),
+  { label: "שרשראות גברים", slug: "men-necklaces" },
+  { label: "צמידים גברים", slug: "men-bracelets" },
+  { label: "מתנות", to: "/gifts" },
+];
+const menuFeatured = [
+  { label: "שרשראות", slug: "necklaces", src: necklacesTile },
+  { label: "עגילים", slug: "earrings", src: earringsTile },
+];
+function linkProps(item: SiteLink) {
+  if (item.slug) return { to: "/category/$slug" as const, params: { slug: item.slug } };
+  if (item.to === "/gifts") return { to: "/gifts" as const };
+  return { to: "/" as const, hash: "new-title" };
+}
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -57,102 +52,75 @@ export function Header() {
     (HOME_ONLY_HANDLES.has(productHandle) ||
       HOME_ONLY_HANDLES.has(PRETTY_TO_REAL_HANDLE[productHandle] ?? ""));
 
+  const isActive = (slug: string) => pathname === `/category/${slug}`;
+
   return (
-    <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-md border-b border-border">
-      <div className="bg-foreground text-background text-center text-xs py-2 tracking-widest uppercase">
+    <header className="sticky top-0 z-40 bg-background border-b border-border">
+      <div className="bg-black text-white text-center text-[13px] py-2 px-3">
         {isPromoActive()
           ? promoBannerText()
           : isHomeOnlyProduct
             ? `${STANDING_BANNER} • 2–5 ימי עסקים`
             : STANDING_BANNER}
       </div>
-      <div className="container mx-auto px-6 h-16 flex items-center justify-between" dir="rtl">
-        <div className="flex items-center gap-2">
+      <div className="mx-auto grid h-[62px] max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center px-[clamp(14px,3.4vw,40px)] lg:h-[78px]" dir="rtl">
+        <div className="flex items-center">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <button className="md:hidden p-2 hover:opacity-70" aria-label="תפריט">
-                <Menu className="h-5 w-5" strokeWidth={1.25} />
+              <button type="button" className="grid h-11 w-11 place-items-center hover:opacity-70" aria-label="תפריט">
+                <Menu className="h-6 w-6" strokeWidth={1.4} />
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72" dir="rtl">
-              <SheetHeader>
-                <SheetTitle className="font-serif text-2xl italic text-right">תפריט</SheetTitle>
+            <SheetContent side="right" className="w-[min(420px,92%)] p-0 flex flex-col" dir="rtl">
+              <SheetHeader className="h-[58px] justify-center border-b border-border px-5">
+                <SheetTitle className="font-sans text-[17px] font-bold text-right">תפריט</SheetTitle>
               </SheetHeader>
-              <nav className="flex flex-col mt-6">
-                <Link
-                  to="/"
-                  onClick={() => setOpen(false)}
-                  className="text-base py-3 px-2 border-b border-border hover:opacity-60 transition"
-                >
-                  הכל
-                </Link>
-                <Link
-                  to="/gifts"
-                  onClick={() => setOpen(false)}
-                  className="text-base py-3 px-2 border-b border-border hover:opacity-60 transition"
-                >
-                  מתנות
-                </Link>
-                {navGroups.map((g) => (
-                  <div key={g.label} className="border-b border-border">
-                    <p className="text-xs tracking-[0.25em] uppercase text-muted-foreground pt-4 pb-1 px-2">
-                      {g.label}
-                    </p>
-                    {g.items.map((item) => (
-                      <Link
-                        key={item.slug}
-                        to="/category/$slug"
-                        params={{ slug: item.slug }}
-                        onClick={() => setOpen(false)}
-                        className="block text-base py-2.5 px-2 hover:opacity-60 transition"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                  </div>
+              <nav aria-label="תפריט ראשי" className="flex-1 overflow-y-auto px-5 pb-6">
+                {[...menuLinks].map((item) => (
+                  <Link
+                    key={item.label}
+                    {...linkProps(item)}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between border-b border-border py-[15px] text-[15.5px] font-semibold"
+                  >
+                    {item.label}
+                    <span aria-hidden="true">‹</span>
+                  </Link>
                 ))}
+                <div className="mt-5 grid grid-cols-2 gap-2.5">
+                  {menuFeatured.map((f) => (
+                    <Link key={f.slug} to="/category/$slug" params={{ slug: f.slug }} onClick={() => setOpen(false)} className="relative block aspect-square overflow-hidden text-white">
+                      <img src={f.src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-2 pb-2.5 pt-6 text-center font-bold">{f.label}</span>
+                    </Link>
+                  ))}
+                </div>
+                <p className="mt-5 text-[13.5px] text-muted-foreground">שאלה על מידה או מתנה? <a href="https://wa.me/972502426661" target="_blank" rel="noopener noreferrer" className="font-semibold text-foreground underline">כתבו לנו בוואטסאפ</a></p>
               </nav>
             </SheetContent>
           </Sheet>
-          <Link to="/" className="font-serif text-3xl tracking-tight italic">
-            royalsilver
-          </Link>
         </div>
-        <nav aria-label="קטגוריות" className="hidden md:flex items-center text-sm tracking-wider">
-          {desktopNav.map((item, i) => (
-            <span key={item.label} className="flex items-center">
-              {i > 0 && <span aria-hidden="true" className="mx-1 h-3.5 w-px bg-border" />}
-              {"items" in item ? (
-                <span className="relative group">
-                  <button type="button" className="flex items-center gap-1 px-3 py-4 hover:opacity-60 transition">
-                    {item.label}
-                    <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  </button>
-                  <span className="absolute top-full right-0 hidden group-hover:block group-focus-within:block pt-1 min-w-44 z-50">
-                    <span className="block bg-background border border-border shadow-sm py-2">
-                      {item.items.map((sub) => (
-                        <Link key={sub.slug} to="/category/$slug" params={{ slug: sub.slug }} className="block px-5 py-2.5 hover:bg-secondary transition whitespace-nowrap">
-                          {sub.label}
-                        </Link>
-                      ))}
-                    </span>
-                  </span>
-                </span>
-              ) : item.to === "/gifts" ? (
-                <Link to="/gifts" className="px-3 py-4 hover:opacity-60 transition">{item.label}</Link>
-              ) : (
-                <Link to="/category/$slug" params={{ slug: item.slug! }} className="px-3 py-4 hover:opacity-60 transition" activeProps={{ className: "underline underline-offset-8" }}>
-                  {item.label}
-                </Link>
-              )}
-            </span>
-          ))}
-        </nav>
-        <div className="flex items-center gap-1 sm:gap-3">
-          <SocialLinks className="mr-2" />
+        <Link to="/" className="rs-wordmark" aria-label="Royal Silver — דף הבית">
+          <span>ROYAL SILVER</span>
+          <i aria-hidden="true" />
+        </Link>
+        <div className="flex items-center justify-end gap-0.5">
+          <WishlistDrawer />
           <CartDrawer />
         </div>
       </div>
+      <nav aria-label="קטגוריות" className="rs-cats flex overflow-x-auto border-t border-border lg:justify-center">
+        {catLinks.map((item) => (
+          <Link
+            key={item.label}
+            {...linkProps(item)}
+            aria-current={"slug" in item && item.slug && isActive(item.slug) ? "page" : undefined}
+            className={`relative flex-none whitespace-nowrap px-4 py-[11px] text-[13.5px] font-semibold lg:px-5 lg:py-[13px] lg:text-sm ${"slug" in item && item.slug && isActive(item.slug) ? "underline underline-offset-[6px]" : ""}`}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }
