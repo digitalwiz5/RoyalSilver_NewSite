@@ -71,6 +71,39 @@ export function rankAddOnsForGap(candidates: ShopifyProduct[], missing: number):
   return [...closing, ...candidates.filter((p) => !closing.includes(p))];
 }
 
+/** Cart suggestions are meant to be easy extras: at most this price unless a pricier piece is needed to reach free shipping. */
+export const ADD_ON_ACCESSIBLE_PRICE = 129;
+
+/**
+ * The cart's suggested extras: easy one-tap pieces first, at accessible prices (and cheaper than the
+ * priciest piece already in the cart); when the cart is short of free shipping, pieces that close the gap
+ * lead, cheapest first. Never two picks from the same jewelry family. Prices are live Shopify prices.
+ */
+export function pickCartAddOns(candidates: ShopifyProduct[], missing: number, cartTopPrice: number, count = 2): ShopifyProduct[] {
+  const ceiling = Math.min(ADD_ON_ACCESSIBLE_PRICE, cartTopPrice > 0 ? cartTopPrice : ADD_ON_ACCESSIBLE_PRICE);
+  const byEase = (a: ShopifyProduct, b: ShopifyProduct) =>
+    Number(!oneClickVariant(a)) - Number(!oneClickVariant(b)) || productMinPrice(a) - productMinPrice(b);
+  const tiers = missing > 0
+    ? [
+        candidates.filter((p) => productMinPrice(p) >= missing && productMinPrice(p) <= Math.max(ceiling, missing + 40)),
+        candidates.filter((p) => productMinPrice(p) <= ceiling),
+        candidates.filter((p) => productMinPrice(p) >= missing),
+      ]
+    : [candidates.filter((p) => productMinPrice(p) <= ceiling), candidates];
+  const picks: ShopifyProduct[] = [];
+  const families = new Set<string>();
+  for (const tier of tiers) {
+    for (const p of [...tier].sort(byEase)) {
+      if (picks.length >= count) return picks;
+      const family = productFamily(p.node.title) ?? p.node.id;
+      if (picks.includes(p) || families.has(family)) continue;
+      picks.push(p);
+      families.add(family);
+    }
+  }
+  return picks;
+}
+
 /** The single purchasable variant of a product that needs no choice (no size or colour), else null. */
 export function oneClickVariant(product: ShopifyProduct) {
   const variants = product.node.variants.edges;

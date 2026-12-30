@@ -14,6 +14,36 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
+/** Average and count of this product's own approved reviews (none: null). Same cached query as the reviews section. */
+export function useProductRating(handle: string, productId?: string) {
+  const { data: all = [] } = useQuery({ queryKey: ["customer-reviews"], queryFn: fetchReviews, staleTime: 10 * 60_000 });
+  const own = all.filter((r) => r.productHandle === handle || (productId && r.productId === productId));
+  if (!own.length) return null;
+  return { average: own.reduce((sum, r) => sum + r.rating, 0) / own.length, count: own.length };
+}
+
+export function RatingLine({ average, count, className = "" }: { average: number; count: number; className?: string }) {
+  const rounded = Math.round(average);
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-xs ${className}`}>
+      <span aria-hidden="true" className="tracking-wider">{"★".repeat(rounded)}<span className="text-muted-foreground/40">{"★".repeat(5 - rounded)}</span></span>
+      <span className="sr-only">דירוג {average.toFixed(1)} מתוך 5,</span>
+      <span>{average.toFixed(1)} · {count} {count === 1 ? "ביקורת" : "ביקורות"}</span>
+    </span>
+  );
+}
+
+/** Rating next to the product title: only this product's real, approved reviews; nothing when there are none. */
+export function ProductRatingSummary({ handle, productId }: { handle: string; productId: string }) {
+  const rating = useProductRating(handle, productId);
+  if (!rating) return null;
+  return (
+    <a href="#reviews" className="mb-3 inline-block underline-offset-4 hover:underline">
+      <RatingLine average={rating.average} count={rating.count} />
+    </a>
+  );
+}
+
 /** Customer review form. Sent reviews are saved in Shopify as drafts and wait for the owner's approval. */
 function ReviewForm({ productId, productTitle, open, onOpenChange }: {
   productId: string; productTitle: string; open: boolean; onOpenChange: (open: boolean) => void;
@@ -147,7 +177,7 @@ export function ProductReviews({ handle, productId, productTitle }: { handle: st
   );
 
   return (
-    <section className="mt-10 md:mt-14 border-t border-border pt-8 md:pt-12" dir="rtl" aria-labelledby="reviews-title">
+    <section id="reviews" className="mt-10 md:mt-14 border-t border-border pt-8 md:pt-12 scroll-mt-24" dir="rtl" aria-labelledby="reviews-title">
       <div className="max-w-3xl mx-auto">
         {reviews.length === 0 ? (
           <div className="text-center">

@@ -1,3 +1,4 @@
+import { OPEN_CONSENT_EVENT } from "@/components/AdvertisingConsent";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { socialLinks } from "@/components/SocialLinks";
@@ -93,6 +94,7 @@ export function SiteFooter() {
             <li><Link to="/terms" className={linkCls}>תקנון ותנאי שימוש</Link></li>
             <li><Link to="/privacy" className={linkCls}>מדיניות פרטיות</Link></li>
             <li><Link to="/accessibility" className={linkCls}>הצהרת נגישות</Link></li>
+            <li><button type="button" className={`${linkCls} text-start`} onClick={() => window.dispatchEvent(new Event(OPEN_CONSENT_EVENT))}>הגדרות עוגיות</button></li>
           </ul>
         </nav>
       </div>

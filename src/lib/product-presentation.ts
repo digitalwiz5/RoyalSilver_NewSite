@@ -19,6 +19,17 @@ export function requiresProductSelection(product: Product) {
   return product.options.some((option) => option.values.length > 1);
 }
 
+/** Card button text for a product that needs a choice, naming what is chosen (colour, size or both). */
+export function choiceLabel(product: Product) {
+  const names = product.options.filter((option) => option.values.length > 1).map((option) => option.name);
+  const color = names.some((name) => /צבע|color|colour|גוון/i.test(name));
+  const size = names.some((name) => /מיד|גודל|size|אורך/i.test(name));
+  if (color && size) return "בחירת צבע ומידה";
+  if (color) return "בחירת צבע";
+  if (size) return "בחירת מידה";
+  return "בחירת אפשרות";
+}
+
 /** Purchasing never falls back to a different combination. */
 export function exactVariant(variants: Variant[], selection: Record<string, string>) {
   return variants.find((variant) => variant.selectedOptions.every((option) => selection[option.name] === option.value));

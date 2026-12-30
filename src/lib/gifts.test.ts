@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cartAddOns, giftPool, oneClickVariant, productFamily, productMinPrice, rankAddOnsForGap } from "./gifts";
+import { cartAddOns, giftPool, oneClickVariant, pickCartAddOns, productFamily, productMinPrice, rankAddOnsForGap } from "./gifts";
 import type { ShopifyProduct } from "./shopify";
 
 const make = (id: string, title: string, price: number, tags: string[] = ["נשים"], available = true): ShopifyProduct => ({
@@ -45,5 +45,21 @@ describe("cart add-ons toward free shipping", () => {
     assert.equal(oneClickVariant(make("x", "צמיד", 50, ["נשים"], false)), null);
     const sized = { node: { ...a.node, variants: { edges: [...a.node.variants.edges, a.node.variants.edges[0]] } } };
     assert.equal(oneClickVariant(sized), null);
+  });
+  it("cart suggestions: accessible one-tap pieces, cheaper than the cart, one per family", () => {
+    const ring1 = make("r1", "טבעת אור", 269);
+    const ring2 = make("r2", "טבעת נוי", 269);
+    const ear = make("e1", "עגילי ליר", 99);
+    const ear2 = make("e2", "עגילי טל", 79);
+    const brace = make("b1", "צמיד שירה", 119);
+    // Free shipping reached (two sets): no 269 rings, no two pairs of earrings.
+    const free = pickCartAddOns([ring1, ring2, ear, ear2, brace], 0, 189).map((p) => p.node.id);
+    assert.deepEqual(free, ["e2", "b1"]);
+    // 60 short: the cheapest piece that closes the gap comes first.
+    const short = pickCartAddOns([ring1, ear, ear2, brace], 60, 189).map((p) => p.node.id);
+    assert.deepEqual(short, ["e2", "b1"]);
+    // A piece that needs a size goes after one-tap pieces at a similar price.
+    const sized = { node: { ...brace.node, id: "b2", title: "צמיד מידה", variants: { edges: [...brace.node.variants.edges, brace.node.variants.edges[0]] } } };
+    assert.deepEqual(pickCartAddOns([sized, ear], 0, 189).map((p) => p.node.id), ["e1", "b2"]);
   });
 });

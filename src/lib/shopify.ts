@@ -130,7 +130,7 @@ export const PRODUCT_BY_HANDLE_QUERY = `
       seo { title description }
       priceRange { minVariantPrice { amount currencyCode } }
       compareAtPriceRange { minVariantPrice { amount currencyCode } }
-      images(first: 10) { edges { node { url altText } } }
+      images(first: 10) { edges { node { url altText width height } } }
       variants(first: 20) {
         edges { node {
           id sku title

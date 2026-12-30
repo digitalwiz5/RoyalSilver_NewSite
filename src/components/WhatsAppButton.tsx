@@ -19,12 +19,29 @@ export function WhatsAppButton() {
     return () => clearTimeout(t);
   }, []);
 
+  // Phones: the floating buttons step aside while the shopper scrolls down through products
+  // and come back when she scrolls up or stops, so they never sit on top of names and prices.
+  useEffect(() => {
+    let last = window.scrollY;
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      document.body.classList.toggle("rs-floats-away", y > last && y > 200);
+      last = y;
+      clearTimeout(idle);
+      idle = setTimeout(() => document.body.classList.remove("rs-floats-away"), 1200);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); clearTimeout(idle); document.body.classList.remove("rs-floats-away"); };
+  }, []);
+
   const href = buildWhatsAppUrl();
 
   return (
     <div
       dir="rtl"
-      className={`rs-float fixed bottom-5 left-5 z-50 flex items-center transition-all duration-500 ${
+      className={`rs-float fixed bottom-[4.25rem] left-3 md:bottom-20 md:left-4 z-50 flex items-center transition-all duration-500 ${
         mounted ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
       }`}
       style={{ pointerEvents: "auto" }}

@@ -12,7 +12,8 @@ import { SHAY_HANDLE, SHAY_IMAGES, SHAY_SUBTITLE, SHAY_SEO, fetchShayProduct, sh
 import { ShaySelectors } from "@/components/ShaySelectors";
 import { fetchCatalogProduct, materialsLines } from "@/lib/shopify-catalog";
 import { RelatedProducts } from "@/components/RelatedProducts";
-import { ProductReviews } from "@/components/ProductReviews";
+import { ProductReviews, ProductRatingSummary } from "@/components/ProductReviews";
+import { ProductOffers } from "@/components/ProductOffers";
 import { exactVariant, variantGalleryImages, variantShownByPrimaryImage } from "@/lib/product-presentation";
 import { setProductView } from "@/lib/meta-pixel";
 import { clarityEvent } from "@/lib/clarity";
@@ -682,6 +683,10 @@ function ProductPage() {
     { node: { url: oriModel.url, altText: "דוגמן עונד את שרשרת אורי על רקע שנהב" } },
     { node: { url: oriProduct.url, altText: "שרשרת אורי עם מגן דוד משובץ והאות ה׳ בגוון לבן" } },
   ];
+  // Landscape or square source photos (common for sets) sit in a square frame instead of a tall one,
+  // so the jewelry fills the frame without wide empty bands.
+  const firstPhoto = data.images?.edges?.[0]?.node as { width?: number; height?: number } | undefined;
+  const squareFrame = Boolean(firstPhoto?.width && firstPhoto?.height && firstPhoto.width / firstPhoto.height >= 0.95);
   const images = isShay ? SHAY_IMAGES : data.handle === LOTUS_HANDLE
     ? LOTUS_GREEN_IMAGES
     : data.handle === LIOR_HANDLE
@@ -1033,7 +1038,7 @@ function ProductPage() {
           </Button>
         </div>
       )}
-      <div className="container mx-auto px-6 py-8">
+      <div className="container mx-auto px-4 pt-3 pb-8 md:px-6 md:py-8">
         <Link
           to="/"
           onClick={(event) => {
@@ -1043,7 +1048,7 @@ function ProductPage() {
             event.preventDefault();
             router.history.back();
           }}
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-8"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-3 md:mb-8"
         >
           <ChevronLeft className="h-4 w-4 rotate-180" /> חזרה
         </Link>
@@ -1052,7 +1057,7 @@ function ProductPage() {
           {/* GALLERY */}
           <div id="product-gallery" className="scroll-mt-24 md:sticky md:top-24 self-start">
             <div
-              className={`${isEitan || isLior || isOri || isEfrat || isMaayan || isMatar || isOmer || isGuy || isGuy ? "aspect-square" : "aspect-[3/4]"} bg-secondary overflow-hidden mb-3 touch-pan-y relative ${images.length > 1 ? "cursor-pointer" : ""}`}
+              className={`${isEitan || isLior || isOri || isEfrat || isMaayan || isMatar || isOmer || isGuy || squareFrame ? "aspect-square" : "aspect-[3/4]"} bg-secondary overflow-hidden mb-3 touch-pan-y relative ${images.length > 1 ? "cursor-pointer" : ""}`}
               onTouchStart={(event) => {
                 galleryTouchStartX.current = event.touches[0]?.clientX ?? null;
               }}
@@ -1129,13 +1134,20 @@ function ProductPage() {
                 </>
               )}
               {images.length > 1 && (
-                <span className="absolute bottom-3 start-3 bg-background/85 text-foreground text-[11px] tracking-widest px-2.5 py-1" aria-hidden="true">
+                <span dir="ltr" className="absolute bottom-3 right-3 bg-background/85 text-foreground text-[11px] tracking-widest px-2.5 py-1" aria-hidden="true">
                   {activeImg + 1} / {images.length}
                 </span>
               )}
             </div>
             {images.length > 1 && (
-              <div className="grid grid-cols-5 gap-2">
+              <div className="flex md:hidden justify-center gap-1.5 -mt-1 mb-1" aria-hidden="true">
+                {images.map((_: unknown, i: number) => (
+                  <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === activeImg ? "bg-foreground" : "bg-foreground/20"}`} />
+                ))}
+              </div>
+            )}
+            {images.length > 1 && (
+              <div className="hidden md:grid grid-cols-5 gap-2">
                 {images.map((img: { node: { url: string; altText: string | null } }, i: number) => (
                   <Button variant="ghost"
                     key={i}
@@ -1172,13 +1184,8 @@ function ProductPage() {
 
           {/* DETAILS */}
           <div className="md:py-4">
-            <h1 className="font-sans font-bold text-[clamp(22px,5vw,30px)] mb-4 leading-[1.3]">{data.title}</h1>
-
-            {subtitle && (
-              <p className="text-[15px] md:text-base text-foreground/70 leading-[1.9] mb-7 max-w-[42ch]">
-                {subtitle}
-              </p>
-            )}
+            <h1 className="font-sans font-bold text-[clamp(22px,5vw,30px)] mb-1.5 md:mb-3 leading-[1.3]">{data.title}</h1>
+            <ProductRatingSummary handle={data.handle} productId={data.id} />
 
             {(isTahel || hasPriceRange) && sizeOptionName && !selected[sizeOptionName] ? (
               <PriceDisplay
@@ -1204,9 +1211,16 @@ function ProductPage() {
             <p className="text-xs text-muted-foreground mb-1.5">
               {`המחיר כולל מע"מ • ${productShippingText(variant ? parseFloat(variant.price.amount) : 0, isHomeOnly && !isLia)}`}
             </p>
-            <p className={`text-xs mb-8 ${inStock ? "text-foreground/80" : "text-destructive"}`}>
+            <p className={`text-xs mb-4 ${inStock ? "text-foreground/80" : "text-destructive"}`}>
               {inStock ? "✓ במלאי" : "אזל מהמלאי"}
             </p>
+            {inStock && variant && <ProductOffers price={parseFloat(variant.price.amount)} handle={data.handle} />}
+
+            {subtitle && (
+              <p className="text-[15px] md:text-base text-foreground/70 leading-[1.9] mb-7 max-w-[42ch]">
+                {subtitle}
+              </p>
+            )}
 
             {/* TRUST BADGES */}
             {trustBadges.length > 0 && <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 mb-10 text-[13px] tracking-wide text-foreground/80">

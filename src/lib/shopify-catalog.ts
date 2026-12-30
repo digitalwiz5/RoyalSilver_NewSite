@@ -89,7 +89,7 @@ const DETAIL_QUERY = PRODUCT_BY_HANDLE_QUERY.replace(
 ).replace("variants(first: 20) {", "variants(first: 100) { pageInfo { hasNextPage endCursor }");
 const MORE_IMAGES = `query ProductImages($handle: String!, $after: String) {
   productByHandle(handle: $handle) { images(first: 100, after: $after) {
-    pageInfo { hasNextPage endCursor } edges { node { url altText } }
+    pageInfo { hasNextPage endCursor } edges { node { url altText width height } }
   } }
 }`;
 const MORE_VARIANTS = `query ProductVariants($handle: String!, $after: String) {

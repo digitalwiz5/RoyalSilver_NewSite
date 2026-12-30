@@ -43,7 +43,7 @@ export function PriceDisplay({
               size === "lg" ? "text-base" : "text-xs"
             }`}
           >
-            {formatPrice(compareAtAmount, currencyCode)}
+            <span className="sr-only">במקום </span>{formatPrice(compareAtAmount, currencyCode)}
           </span>
         )}
       </div>

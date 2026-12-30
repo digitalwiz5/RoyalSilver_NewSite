@@ -365,3 +365,16 @@ body { font-size: 15px; line-height: 1.6; }
 [class*="tracking-widest"], [class*="tracking-[0.2"], [class*="tracking-[0.3"], [class*="tracking-wider"] { letter-spacing: 0.01em !important; }
 .uppercase { text-transform: none; }
 [data-slot="accordion-trigger"], button[aria-expanded][class*="tracking"] { font-weight: 700; }
+/* Homepage hero height: leaves room for the heading and button on the first phone screen (vh fallback for older Safari). */
+.rs-hero-h { height: max(400px, min(calc(100vh - 170px), 640px)); height: max(400px, min(calc(100svh - 170px), 640px)); }
+@media (min-width: 1024px) { .rs-hero-h { height: min(82vh, 760px); } }
+@media (max-width: 767px) {
+  .rs-float { transition: margin-bottom 0.2s ease, opacity 0.25s ease, transform 0.25s ease; }
+  body.rs-floats-away .rs-float { opacity: 0; transform: translateY(24px); pointer-events: none; }
+}
+/* Category row on phones: a soft fade at the scrolling end shows there are more categories. */
+.rs-cats-wrap { position: relative; }
+@media (max-width: 1023px) {
+  .rs-cats-wrap::after { content: ""; position: absolute; inset-block: 1px 0; inset-inline-end: 0; width: 44px; pointer-events: none; background: linear-gradient(to left, var(--background) 25%, transparent); transition: opacity .2s; }
+  .rs-cats-wrap[data-end="true"]::after { opacity: 0; }
+}

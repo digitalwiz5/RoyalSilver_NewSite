@@ -281,26 +281,7 @@ export function CartDrawer() {
                   {discountError && <p className="text-[11px] text-destructive">{discountError}</p>}
                 </div>
 
-                <div className="space-y-2 text-sm">
-
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">סכום ביניים</span>
-                    <span>{fmt(merchandiseSubtotal ?? totalPrice)}</span>
-                  </div>
-                  {discountApplicable && discountAmount !== null && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">הנחה{discountCode ? ` (${discountCode})` : ""}</span>
-                      <span className="font-medium">−{fmt(discountAmount)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">{SHIPPING_OPTIONS[effectiveShippingMethod].label}</span>
-                    <span className={shippingCost === 0 && costKnown ? "text-muted-foreground" : "font-medium"}>
-                      {!costKnown && !allNoShipping ? "…" : shippingCost === 0 ? "חינם" : fmt(shippingCost)}
-                    </span>
-                  </div>
-                </div>
-                <CartEmailCapture />
+                <CartEmailCapture discountApplied={Boolean(discountApplicable && discountCode)} />
               </div>
             </>
           )}
@@ -325,8 +306,26 @@ export function CartDrawer() {
                 </div>
               </div>
             )}
+            <div className="space-y-1 text-xs">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">סכום ביניים</span>
+                <span>{fmt(merchandiseSubtotal ?? totalPrice)}</span>
+              </div>
+              {discountApplicable && discountAmount !== null && (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">הנחה{discountCode ? ` (${discountCode})` : ""}</span>
+                  <span className="font-medium">−{fmt(discountAmount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">{SHIPPING_OPTIONS[effectiveShippingMethod].label}</span>
+                <span className={shippingCost === 0 && costKnown ? "text-muted-foreground" : "font-medium"}>
+                  {!costKnown && !allNoShipping ? "…" : shippingCost === 0 ? "חינם" : fmt(shippingCost)}
+                </span>
+              </div>
+            </div>
             <div className="flex justify-between text-sm">
-              <span className="font-serif">סה"כ לתשלום{shippingCost > 0 ? " (כולל משלוח)" : ""}</span>
+              <span className="font-bold">סה"כ לתשלום{shippingCost > 0 ? " (כולל משלוח)" : ""}</span>
               <span className="font-medium tabular-nums">
                 {grandTotal === null ? "מעדכנים…" : fmt(grandTotal)}
               </span>

@@ -4,13 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
 import { fetchCategoryProducts } from "@/lib/shopify-catalog";
-import { cartAddOns, oneClickVariant, productMinPrice, rankAddOnsForGap } from "@/lib/gifts";
+import { cartAddOns, oneClickVariant, pickCartAddOns, productMinPrice } from "@/lib/gifts";
 import { formatPrice } from "@/lib/shopify";
 import { clarityEvent } from "@/lib/clarity";
 
 /**
- * "What else to add": live, in-stock pieces from other jewelry families. When the cart is short of free
- * shipping, pieces that close the gap come first. A piece without size/colour choices is added in one
+ * "What else to add": live, in-stock pieces from other jewelry families, accessible one-tap pieces first
+ * (see pickCartAddOns). When the cart is short of free shipping, pieces that close the gap come first. A piece without size/colour choices is added in one
  * tap through the normal cart (same Shopify variant, same AddToCart event); others open the product page.
  */
 export function CartAddOns({ onNavigate, missingForFreeShipping = 0 }: { onNavigate: () => void; missingForFreeShipping?: number }) {
@@ -25,7 +25,8 @@ export function CartAddOns({ onNavigate, missingForFreeShipping = 0 }: { onNavig
     items.map((i) => ({ productId: i.product.node.id, handle: i.product.node.handle, title: i.product.node.title, tags: i.product.node.tags })),
     Infinity,
   );
-  const picks = rankAddOnsForGap(candidates, missingForFreeShipping).slice(0, 2);
+  const cartTopPrice = Math.max(0, ...items.map((i) => parseFloat(i.price.amount) || 0));
+  const picks = pickCartAddOns(candidates, missingForFreeShipping, cartTopPrice, 2);
   if (!picks.length) return null;
   return (
     <section aria-label="מה עוד להוסיף" className="pt-2">

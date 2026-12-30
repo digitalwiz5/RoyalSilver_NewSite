@@ -12,16 +12,8 @@ import { pageMeta, canonical } from "@/lib/seo";
 import { brandStructuredData } from "@/lib/brand-identity";
 import { FREE_SHIPPING_MIN } from "@/lib/promo";
 
-import heroImg from "@/assets/studio/hero-chen.jpg";
-import noyImg from "@/assets/studio/banner-noy.jpg";
-import menBannerImg from "@/assets/studio/banner-men.jpg";
-import foundersImg from "@/assets/studio/founders-chen.jpg";
-import tileNecklaces from "@/assets/studio/tile-necklaces.jpg";
-import tileEarrings from "@/assets/studio/tile-earrings.jpg";
-import tileBracelets from "@/assets/studio/tile-bracelets.jpg";
-import tileRings from "@/assets/studio/tile-rings.jpg";
-import tileSets from "@/assets/studio/tile-sets.jpg";
-import tileMen from "@/assets/studio/tile-men.jpg";
+import { StudioImage } from "@/components/StudioImage";
+import type { StudioPhotoName } from "@/lib/studio-media";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -67,20 +59,20 @@ function useNoyPrice() {
 }
 
 const tilesBig = [
-  { src: tileNecklaces, title: "שרשראות", slug: "necklaces" },
-  { src: tileEarrings, title: "עגילים", slug: "earrings" },
+  { photo: "tile-necklaces", title: "שרשראות", slug: "necklaces" },
+  { photo: "tile-earrings", title: "עגילים", slug: "earrings" },
 ] as const;
 const tilesSmall = [
-  { src: tileBracelets, title: "צמידים", slug: "bracelets" },
-  { src: tileRings, title: "טבעות", slug: "rings" },
-  { src: tileSets, title: "סטים", slug: "sets" },
-  { src: tileMen, title: "לגבר", slug: "men-necklaces" },
+  { photo: "tile-bracelets", title: "צמידים", slug: "bracelets" },
+  { photo: "tile-rings", title: "טבעות", slug: "rings" },
+  { photo: "tile-sets", title: "סטים", slug: "sets" },
+  { photo: "tile-men", title: "לגבר", slug: "men-necklaces" },
 ] as const;
 
-function Tile({ src, title, slug, big }: { src: string; title: string; slug: string; big?: boolean }) {
+function Tile({ photo, title, slug, big }: { photo: StudioPhotoName; title: string; slug: string; big?: boolean }) {
   return (
-    <Link to="/category/$slug" params={{ slug }} className={`group relative block overflow-hidden bg-[#222] text-white ${big ? "aspect-square lg:aspect-[5/6]" : "aspect-[4/5]"}`}>
-      <img src={src} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[800ms] group-hover:scale-[1.04]" />
+    <Link to="/category/$slug" params={{ slug }} className={`group relative block overflow-hidden bg-[#ece9e6] text-white ${big ? "aspect-square lg:aspect-[5/6]" : "aspect-[4/5]"}`}>
+      <StudioImage name={photo} alt="" className="h-full w-full object-cover transition-transform duration-[800ms] group-hover:scale-[1.04]" />
       <span className="absolute inset-0 bg-gradient-to-b from-transparent from-45% to-black/55" />
       <span className="absolute inset-x-0 bottom-0 z-[2] flex flex-col items-center px-2.5 pb-[18px] text-center">
         <span className={`font-serif leading-[1.1] ${big ? "text-[clamp(24px,6vw,40px)]" : "text-[clamp(20px,5vw,30px)]"}`}>{title}</span>
@@ -100,9 +92,9 @@ function Home() {
       <Header />
       <main id="main-content">
         {/* HERO: photo + black panel on desktop, photo with caption on phones */}
-        <section className="relative overflow-hidden bg-[#222] text-white lg:grid lg:grid-cols-2 lg:bg-black">
-          <div className="h-[min(84svh,720px)] min-h-[540px] lg:h-[min(82vh,760px)]">
-            <img src={heroImg} alt="חן לב עונדת שרשרת פרפר" fetchPriority="high" className="h-full w-full object-cover object-[50%_20%]" />
+        <section className="relative overflow-hidden bg-[#ece9e6] text-white lg:grid lg:grid-cols-2 lg:bg-black">
+          <div className="rs-hero-h">
+            <StudioImage name="hero-chen" priority alt="חן לב עונדת שרשרת פרפר" className="h-full w-full object-cover object-[50%_20%]" />
           </div>
           <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent from-40% to-black/60 lg:hidden" />
           <div className="absolute inset-x-0 bottom-0 z-[2] px-[clamp(14px,3.4vw,40px)] pb-11 text-center lg:static lg:self-center lg:px-12 lg:pb-0">
@@ -116,8 +108,8 @@ function Home() {
         <NewArrivals />
 
         {/* NOY SET BANNER */}
-        <Link to="/product/$handle" params={{ handle: prettyHandle(NOY_HANDLE) }} className="group relative block h-[min(78svh,680px)] overflow-hidden bg-[#222] text-white lg:grid lg:h-[min(82vh,720px)] lg:grid-cols-2 lg:bg-black">
-          <img src={noyImg} alt="חן עונדת את סט נוי" loading="lazy" className="h-full w-full object-cover object-[50%_12%]" />
+        <Link to="/product/$handle" params={{ handle: prettyHandle(NOY_HANDLE) }} className="group relative block h-[min(78svh,680px)] overflow-hidden bg-[#ece9e6] text-white lg:grid lg:h-[min(82vh,720px)] lg:grid-cols-2 lg:bg-black">
+          <StudioImage name="feature-noy" alt="חן עונדת את סט נוי" className="h-full w-full object-cover object-[50%_12%]" />
           <span className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-black/65 lg:hidden" />
           <span className="absolute inset-0 z-[2] flex flex-col items-center justify-end px-5 pb-9 text-center lg:static lg:justify-center lg:pb-0">
             <span className="font-serif text-[clamp(42px,11vw,92px)] leading-none">סט נוי</span>
@@ -141,8 +133,8 @@ function Home() {
         <CategoryRail slug="bracelets" title="צמידים" linkLabel="לכל הצמידים" />
 
         {/* MEN BANNER */}
-        <Link to="/category/$slug" params={{ slug: "men-necklaces" }} className="group relative block h-[min(60svh,560px)] overflow-hidden bg-[#222] text-white">
-          <img src={menBannerImg} alt="גבר עונד שרשרת מצפן" loading="lazy" className="h-full w-full object-cover object-[50%_30%]" />
+        <Link to="/category/$slug" params={{ slug: "men-necklaces" }} className="group relative block h-[min(60svh,560px)] overflow-hidden bg-[#ece9e6] text-white">
+          <StudioImage name="feature-men" alt="גבר עונד שרשרת מצפן" className="h-full w-full object-cover object-[50%_30%]" />
           <span className="absolute inset-0 bg-black/30" />
           <span className="absolute inset-0 z-[2] flex flex-col items-center justify-center p-5 text-center">
             <span className="font-serif text-[clamp(42px,11vw,92px)] leading-none">תכשיטי גברים</span>
@@ -163,7 +155,7 @@ function Home() {
         {/* FOUNDERS */}
         <section aria-labelledby="founders-title" className={`${wrap} py-[clamp(44px,6vw,72px)]`}>
           <div className="grid items-center gap-7 lg:grid-cols-2 lg:gap-[72px]">
-            <img src={foundersImg} alt="חן לב, מהבעלים של Royal Silver, עונדת שרשרת מהחנות" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+            <StudioImage name="founders-chen" alt="חן לב, מהבעלים של Royal Silver, עונדת שרשרת מהחנות" className="aspect-[4/5] w-full object-cover" />
             <div>
               <h2 id="founders-title" className="mb-3.5 font-serif text-[clamp(30px,6.4vw,46px)] leading-[1.1]">חן וליאור</h2>
               <p className="max-w-[52ch] text-[#333]">

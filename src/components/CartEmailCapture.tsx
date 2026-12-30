@@ -6,7 +6,7 @@ import { clarityEvent } from "@/lib/clarity";
 
 /** Optional email box in the cart: subscribes with consent and pre-fills the email at checkout.
  * Hidden for shoppers who already subscribed (popup or here). */
-export function CartEmailCapture() {
+export function CartEmailCapture({ discountApplied = false }: { discountApplied?: boolean }) {
   const setBuyerEmail = useCartStore((s) => s.setBuyerEmail);
   const [hidden, setHidden] = useState(true);
   const [expanded, setExpanded] = useState(false);
@@ -31,8 +31,17 @@ export function CartEmailCapture() {
         className="w-full border border-dashed border-border p-3 text-xs text-right leading-relaxed hover:border-foreground"
         onClick={() => { setExpanded(true); clarityEvent("cart_email_open"); }}
       >
-        <span className="font-medium">רוצה הטבות לפני כולן?</span>{" "}
-        <span className="text-muted-foreground">השאירי מייל, והוא גם יתמלא בשבילך בקופה.</span>
+        {discountApplied ? (
+          <>
+            <span className="font-medium">ההנחה כבר בסל, אין צורך לעשות דבר.</span>{" "}
+            <span className="text-muted-foreground">רוצה גם עדכונים על קולקציות? אפשר להשאיר מייל (לא חובה).</span>
+          </>
+        ) : (
+          <>
+            <span className="font-medium">רוצה הטבות לפני כולן?</span>{" "}
+            <span className="text-muted-foreground">השאירי מייל, והוא גם יתמלא בשבילך בקופה.</span>
+          </>
+        )}
       </button>
     );
   }

@@ -14,7 +14,8 @@ import { mensBraceletCardCopy } from "@/lib/mens-bracelet-cards";
 import { IDAN_HANDLE, IDAN_IMAGES } from "@/lib/idan";
 import { SHAY_HANDLE, SHAY_SUBTITLE } from "@/lib/shay";
 import { Button } from "@/components/ui/button";
-import { requiresProductSelection } from "@/lib/product-presentation";
+import { choiceLabel, requiresProductSelection } from "@/lib/product-presentation";
+import { RatingLine, useProductRating } from "@/components/ProductReviews";
 import { EITAN_HANDLE, eitanImages } from "@/lib/eitan";
 
 const EFRAT_HANDLE = "שרשרת-כסף-925-עניבה-עם-טיפה-משובצת-באבני-זרקון";
@@ -49,6 +50,7 @@ export function ProductCard({ product, categorySlug, showAction = true }: { prod
   const hasPriceRange = new Set(node.variants.edges.map((v) => v.node.price.amount)).size > 1;
   const needsSelection = requiresProductSelection(node) && node.handle !== "שרשרת-מגן-דוד-ה-לבן";
 
+  const rating = useProductRating(node.handle, node.id);
   const [hover, setHover] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
   const isLoading = useCartStore((s) => s.isLoading);
@@ -139,6 +141,7 @@ export function ProductCard({ product, categorySlug, showAction = true }: { prod
         )}
       </div>
       <h3 className="mt-2.5 px-1 font-sans text-sm leading-[1.35] line-clamp-2">{cardCopy.title}</h3>
+      {rating && <RatingLine average={rating.average} count={rating.count} className="mt-1 px-1 text-[11.5px] text-muted-foreground" />}
       {isMensBraceletCard && (
         <p className="mt-1.5 px-1 text-[12.5px] text-muted-foreground leading-5 line-clamp-2 h-10">{cardCopy.description}</p>
       )}
@@ -146,15 +149,15 @@ export function ProductCard({ product, categorySlug, showAction = true }: { prod
         {hasPriceRange && <span className="font-normal text-[13px]">החל מ־</span>}
         {formatPrice(node.priceRange.minVariantPrice.amount, node.priceRange.minVariantPrice.currencyCode)}
         {percent !== null && node.compareAtPriceRange && (
-          <s className="ms-2 text-[13px] font-normal text-[#888]">
-            {formatPrice(node.compareAtPriceRange.minVariantPrice.amount, node.compareAtPriceRange.minVariantPrice.currencyCode)}
+          <s className="ms-2.5 inline-block text-[13px] font-normal text-[#888]">
+            <span className="sr-only">במקום </span>{formatPrice(node.compareAtPriceRange.minVariantPrice.amount, node.compareAtPriceRange.minVariantPrice.currencyCode)}
           </s>
         )}
       </p>
       {showAction && (
         needsSelection || soldOut ? (
           <span className="mt-3 flex min-h-[42px] items-center justify-center px-2 text-[13px] font-bold shadow-[inset_0_0_0_1px_#000] transition-colors group-hover:bg-black group-hover:text-white">
-            {soldOut ? "אזל מהמלאי" : node.handle === SHAY_HANDLE ? "בחירת גודל וצבע" : "בחירת אפשרות"}
+            {soldOut ? "אזל מהמלאי" : node.handle === SHAY_HANDLE ? "בחירת גודל וצבע" : choiceLabel(node)}
           </span>
         ) : (
           <button

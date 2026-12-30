@@ -3,8 +3,7 @@ import { HOME_ONLY_HANDLES, PRETTY_TO_REAL_HANDLE } from "@/lib/handles";
 import { promoBannerText, isPromoActive, STANDING_BANNER } from "@/lib/promo";
 import { Menu } from "lucide-react";
 import { WishlistDrawer } from "@/components/WishlistDrawer";
-import necklacesTile from "@/assets/studio/tile-necklaces.jpg";
-import earringsTile from "@/assets/studio/tile-earrings.jpg";
+import { StudioImage } from "@/components/StudioImage";
 import { useState } from "react";
 import { CartDrawer } from "@/components/CartDrawer";
 import {
@@ -33,8 +32,8 @@ const menuLinks: SiteLink[] = [
   { label: "מתנות", to: "/gifts" },
 ];
 const menuFeatured = [
-  { label: "שרשראות", slug: "necklaces", src: necklacesTile },
-  { label: "עגילים", slug: "earrings", src: earringsTile },
+  { label: "שרשראות", slug: "necklaces", photo: "tile-necklaces" as const },
+  { label: "עגילים", slug: "earrings", photo: "tile-earrings" as const },
 ];
 function linkProps(item: SiteLink) {
   if (item.slug) return { to: "/category/$slug" as const, params: { slug: item.slug } };
@@ -44,6 +43,7 @@ function linkProps(item: SiteLink) {
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [catsAtEnd, setCatsAtEnd] = useState(false);
   const pathname = useLocation({ select: (l) => l.pathname });
   const productMatch = pathname.match(/^\/product\/(.+)$/);
   const productHandle = productMatch ? decodeURIComponent(productMatch[1]) : null;
@@ -90,7 +90,7 @@ export function Header() {
                 <div className="mt-5 grid grid-cols-2 gap-2.5">
                   {menuFeatured.map((f) => (
                     <Link key={f.slug} to="/category/$slug" params={{ slug: f.slug }} onClick={() => setOpen(false)} className="relative block aspect-square overflow-hidden text-white">
-                      <img src={f.src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      <StudioImage name={f.photo} alt="" className="h-full w-full object-cover" />
                       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-2 pb-2.5 pt-6 text-center font-bold">{f.label}</span>
                     </Link>
                   ))}
@@ -109,18 +109,27 @@ export function Header() {
           <CartDrawer />
         </div>
       </div>
-      <nav aria-label="קטגוריות" className="rs-cats flex overflow-x-auto border-t border-border lg:justify-center">
+      <div className="rs-cats-wrap" data-end={catsAtEnd}>
+      <nav
+        aria-label="קטגוריות"
+        className="rs-cats flex overflow-x-auto border-t border-border lg:justify-center"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setCatsAtEnd(Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 4);
+        }}
+      >
         {catLinks.map((item) => (
           <Link
             key={item.label}
             {...linkProps(item)}
             aria-current={"slug" in item && item.slug && isActive(item.slug) ? "page" : undefined}
-            className={`relative flex-none whitespace-nowrap px-4 py-[11px] text-[13.5px] font-semibold lg:px-5 lg:py-[13px] lg:text-sm ${"slug" in item && item.slug && isActive(item.slug) ? "underline underline-offset-[6px]" : ""}`}
+            className={`relative flex-none whitespace-nowrap px-3.5 py-[11px] text-[13.5px] font-semibold lg:px-5 lg:py-[13px] lg:text-sm ${"slug" in item && item.slug && isActive(item.slug) ? "underline underline-offset-[6px]" : ""}`}
           >
             {item.label}
           </Link>
         ))}
       </nav>
+      </div>
     </header>
   );
 }
