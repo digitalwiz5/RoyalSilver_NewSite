@@ -165,9 +165,9 @@ function Home() {
           <div className="grid items-center gap-7 lg:grid-cols-2 lg:gap-[72px]">
             <img src={foundersImg} alt="חן לב, מהבעלים של Royal Silver, עונדת שרשרת מהחנות" loading="lazy" className="aspect-[4/5] w-full object-cover" />
             <div>
-              <h2 id="founders-title" className="mb-3.5 font-serif text-[clamp(30px,6.4vw,46px)] leading-[1.1]">חן וליאור</h2>
+              <h2 id="founders-title" className="mb-3.5 font-serif text-[clamp(30px,6.4vw,46px)] leading-[1.1]">היי, אני חן</h2>
               <p className="max-w-[52ch] text-[#333]">
-                Royal Silver הוא העסק של חן לב ובן הזוג שלה, ליאור. חן בוחרת תכשיטים שמתאימים גם לנערה וגם לאמא שלה, ומצלמת איתם בעצמה.
+                את Royal Silver אני מנהלת יחד עם ליאור, בן הזוג שלי. אני בוחרת תכשיטים שגם נערה וגם אמא שלה יאהבו, ומצטלמת איתם בעצמי כדי שתראי איך הם נראים כשעונדים אותם.
               </p>
               <a href="https://wa.me/972502426661" target="_blank" rel="noopener noreferrer" className="rs-btn-ghost mt-6">לשאלות בוואטסאפ</a>
             </div>
