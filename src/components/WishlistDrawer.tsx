@@ -24,7 +24,7 @@ export function WishlistDrawer() {
         </button>
       </SheetTrigger>
       <SheetContent side="right" className="w-[min(420px,92%)] flex flex-col p-0" dir="rtl">
-        <SheetHeader className="h-[58px] justify-center border-b border-border px-5">
+        <SheetHeader className="h-[58px] justify-center border-b border-border ps-5 pe-5 pr-14">
           <SheetTitle className="font-sans text-[17px] font-bold text-right">השמורים שלי</SheetTitle>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto px-5 pb-6">

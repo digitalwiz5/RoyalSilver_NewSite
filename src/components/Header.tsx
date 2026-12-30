@@ -72,7 +72,7 @@ export function Header() {
               </button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[min(420px,92%)] p-0 flex flex-col" dir="rtl">
-              <SheetHeader className="h-[58px] justify-center border-b border-border px-5">
+              <SheetHeader className="h-[58px] justify-center border-b border-border ps-5 pe-5 pr-14">
                 <SheetTitle className="font-sans text-[17px] font-bold text-right">תפריט</SheetTitle>
               </SheetHeader>
               <nav aria-label="תפריט ראשי" className="flex-1 overflow-y-auto px-5 pb-6">
